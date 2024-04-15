@@ -1,4 +1,5 @@
 import core.AutograderBuddy;
+import core.Graph;
 import edu.princeton.cs.algs4.StdDraw;
 import org.junit.jupiter.api.Test;
 import tileengine.TERenderer;
@@ -24,5 +25,10 @@ public class WorldGenTests {
     @Test
     public void basicSaveTest() {
         // TODO: write a test that calls getWorldFromInput twice, with "n123swasd:q" and with "lwasd"
+    }
+
+    @Test
+    public void graphTest() {
+        Graph my = new Graph(10, 10);
     }
 }
