@@ -3,6 +3,8 @@ package core;
 import tileengine.TETile;
 import tileengine.Tileset;
 
+import java.awt.*;
+import java.util.ArrayList;
 import java.util.Random;
 
 public class World {
@@ -85,6 +87,53 @@ public class World {
             }
         }
     }
+    
+
+    public static void generateAdjacentRoom(TETile[][] tiles, int x, int y, int width, int height) {
+        // Calculate the position and dimensions of the new room
+        int newX, newY, newWidth, newHeight;
+
+        // Determine the side of the given room to place the new room
+        Random random = new Random();
+        int side = random.nextInt(4); // Randomly choose a side (0: top, 1: right, 2: bottom, 3: left)
+
+        // Calculate the position and dimensions of the new room based on the side
+        switch (side) {
+            case 0: // Top side
+                newX = x;
+                newY = y + height + 1; // Place the new room below the given room
+                newWidth = random.nextInt(width) + 1; // Random width (at most the width of the given room)
+                newHeight = random.nextInt(5) + 3; // Random height (at least 3 tiles)
+                break;
+            case 1: // Right side
+                newX = x + width + 1; // Place the new room to the right of the given room
+                newY = y;
+                newWidth = random.nextInt(5) + 3; // Random width (at least 3 tiles)
+                newHeight = random.nextInt(height) + 1; // Random height (at most the height of the given room)
+                break;
+            case 2: // Bottom side
+                newX = x;
+                newY = y - random.nextInt(5) - 3; // Place the new room above the given room
+                newWidth = random.nextInt(width) + 1; // Random width (at most the width of the given room)
+                newHeight = random.nextInt(5) + 3; // Random height (at least 3 tiles)
+                break;
+            case 3: // Left side
+                newX = x - random.nextInt(5) - 3; // Place the new room to the left of the given room
+                newY = y;
+                newWidth = random.nextInt(5) + 3; // Random width (at least 3 tiles)
+                newHeight = random.nextInt(height) + 1; // Random height (at most the height of the given room)
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid side");
+        }
+
+        // Ensure that the new room fits within the bounds of the world
+        newWidth = Math.min(newWidth, tiles.length - newX);
+        newHeight = Math.min(newHeight, tiles[0].length - newY);
+
+        // Generate the new room
+        generateRoom(tiles, newX, newY, newWidth, newHeight);
+    }
 
 
     public static void generateHallway(TETile[][] tiles) {
@@ -120,4 +169,55 @@ public class World {
             tiles[randomLength - 1][y] = Tileset.WALL; // Right wall
         }
     }
+
+
+    public static void connectRooms(TETile[][] tiles, Graph g1, Graph g2) {
+        // Identify the adjacent walls between the two rooms or hallways
+        int width1 = g1.getWidth();
+        int width2 = g2.getWidth();
+        int height1 = g1.getHeight();
+        int height2 = g2.getHeight();
+        ArrayList<Integer> adjacentWalls = findAdjacentWalls(tiles, width1, height1, width2, height2);
+
+        // Randomly choose one of the adjacent walls
+        if (!adjacentWalls.isEmpty()) {
+            Random random = new Random();
+            int index = random.nextInt(adjacentWalls.size());
+            Point chosenWall = adjacentWalls.get(index);
+
+            // Change the chosen wall cell to Tileset.FLOOR
+            tiles[chosenWall.x][chosenWall.y] = Tileset.FLOOR;
+        }
+    }
+
+    private static ArrayList<Integer> findAdjacentWalls(TETile[][] tiles, int width1, int height1, int width2, int height2) {
+        ArrayList<Integer> adjacentWalls = new ArrayList<>();
+
+        // Iterate over the boundary cells of both rooms/hallways
+        for (int i = 0; i < width1; i++) {
+            for (int j = 0; j < height1; j++) {
+                // Check if the cell is a wall and has an adjacent floor cell from the other room/hallway
+                if (tiles[i][j] == Tileset.WALL && hasAdjacentFloorCell(tiles, i, j, width2, height2)) {
+                    adjacentWalls.add();
+                }
+            }
+        }
+
+        return adjacentWalls;
+    }
+
+    private static boolean hasAdjacentFloorCell(TETile[][] tiles, int x, int y, int width2, int height2) {
+        // Check if any adjacent cell of (x, y) is a floor cell in the other room/hallway
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                int nx = x + dx;
+                int ny = y + dy;
+                if (nx >= x2 && nx < x2 + width2 && ny >= y2 && ny < y2 + height2 && tiles[nx][ny] == Tileset.FLOOR) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
 }

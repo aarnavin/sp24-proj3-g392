@@ -62,4 +62,12 @@ public class Graph {
         // Check if the node index is within the bounds of the adjacency list
         return nodeIndex >= 0 && nodeIndex < adjacencyList.size();
     }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
 }
