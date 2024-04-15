@@ -87,7 +87,37 @@ public class World {
     }
 
 
-    private boolean isValid(int x, int y) {
-        return x >= 0 && x < width && y >= 0 && y < height;
+    public static void generateHallway(TETile[][] tiles) {
+        int randomLength = RANDOM.nextInt(WIDTH); // Random length for the hallway
+        Graph hallwayGraph = new Graph(randomLength, 3); // Create a graph for the hallway (width of 3)
+
+        int height = tiles[0].length;
+        int width = tiles.length;
+
+        // Initialize all tiles with a default tile (e.g., Tileset.NOTHING)
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                tiles[x][y] = Tileset.NOTHING;
+            }
+        }
+
+        // Generate hallway structure based on the graph
+        for (int x = 0; x < randomLength; x++) {
+            for (int y = 0; y < 3; y++) { // Set floor tiles for the hallway width of 3
+                if (hallwayGraph.isNode(x, y)) {
+                    tiles[x][y] = Tileset.FLOOR;
+                }
+            }
+        }
+
+        // Set walls along all four sides of the hallway
+        for (int x = 0; x < randomLength; x++) {
+            tiles[x][0] = Tileset.WALL; // Top wall
+            tiles[x][2] = Tileset.WALL; // Bottom wall
+        }
+        for (int y = 0; y < 3; y++) {
+            tiles[0][y] = Tileset.WALL; // Left wall
+            tiles[randomLength - 1][y] = Tileset.WALL; // Right wall
+        }
     }
 }
