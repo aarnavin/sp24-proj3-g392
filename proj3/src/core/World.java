@@ -42,7 +42,6 @@ public class World {
 
         generateRoom(randomWorld);
         //generateHallways(world);
-        //generateRooms(world);
 
         ter.renderFrame(randomWorld);
     }
@@ -80,8 +79,6 @@ public class World {
                 tiles[x][y] = Tileset.NOTHING;
             }
         }
-
-        Graph roomGraph = new Graph(randomWidth, randomHeight);
 
         // Generate room structure based on the graph from a random point (startX, startY)
         for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
@@ -125,7 +122,7 @@ public class World {
 
         return totalArea;
     }
-
+/**
     public static int getRoomStartX(int roomIndex, TETile[][] tiles) {
         // Get the starting x-coordinate of the room based on its index
         int roomStartX = roomIndex * (Graph.getHeight() + 1); // Initial starting x-coordinate of the room
@@ -216,7 +213,7 @@ public class World {
             }
         }
     }
-
+ */
 
 
 
@@ -364,3 +361,4 @@ public class World {
 
 
 }
+
