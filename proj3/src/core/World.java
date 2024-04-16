@@ -31,7 +31,7 @@ public class World {
         this.width = width;
         this.height = height;
         world = new TETile[width][height];
-        graph = new Graph(width, height); // Create a graph for connectivity
+        graph = new Graph(width, height);
     }
 
     public static void main(String[] args) {
@@ -46,34 +46,6 @@ public class World {
 
         ter.renderFrame(randomWorld);
     }
-    /**
-     * Fills the given 2D array of tiles with RANDOM tiles.
-     *
-     * @param tiles public static void fillWithRandomTiles(TETile[][] tiles) {
-     *              int height = tiles[0].length;
-     *              int width = tiles.length;
-     *              for (int x = 0; x < width; x++) {
-     *              for (int y = 0; y < height; y++) {
-     *              tiles[x][y] = randomTile();
-     *              }
-     *              }
-     *              }
-     *              <p>
-     *              /** Picks a RANDOM tile with a 33% change of being
-     *              a wall, 33% chance of being a flower, and 33%
-     *              chance of being empty space.
-     *              <p>
-     *              private static TETile randomTile() {
-     *              // The following call to nextInt() uses a bound of 3 (this is not a seed!) so
-     *              // the result is bounded between 0, inclusive, and 3, exclusive. (0, 1, or 2)
-     *              int tileNum = RANDOM.nextInt(3);
-     *              return switch (tileNum) {
-     *              case 0 -> Tileset.WALL;
-     *              case 1 -> Tileset.FLOOR;
-     *              default -> Tileset.NOTHING;
-     *              };
-     *              }
-     */
 
     public static int generateWidth() {
         return RANDOM.nextInt(MAX_WIDTH + 1);
@@ -82,14 +54,25 @@ public class World {
     public static int generateHeight() {
         return RANDOM.nextInt(MAX_WIDTH + 1);
     }
+    public static int generateStartX() {
+        return RANDOM.nextInt(WIDTH);
+    }
+    public static int generateStartY() {
+        return RANDOM.nextInt(HEIGHT);
+    }
+
+    public static boolean isValid(int x, int y) {
+        // Implementation to check if the given position (x, y) is within the bounds of the world
+        return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
+    }
 
     public static void generateRoom(TETile[][] tiles) {
         // Generate random dimensions
         int randomWidth =  generateWidth();
         int randomHeight = generateHeight();
+        int startX = generateStartX();
+        int startY = generateStartY();
 
-        // Calculate the area of the generated room
-        int area = randomWidth * randomHeight;
 
         // Initialize all tiles with a default tile
         for (int x = 0; x < WIDTH; x++) {
@@ -100,10 +83,10 @@ public class World {
 
         Graph roomGraph = new Graph(randomWidth, randomHeight);
 
-        // Generate room structure based on the graph
-        for (int x = 0; x < randomWidth; x++) {
-            for (int y = 0; y < randomHeight; y++) {
-                if (roomGraph.isNode(x, y)) {
+        // Generate room structure based on the graph from a random point (startX, startY)
+        for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
+            for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
+                if (isValid(x, y)) {
                     tiles[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
                 } else {
                     tiles[x][y] = Tileset.NOTHING; // Set nothing tiles for non-node positions
@@ -219,7 +202,7 @@ public class World {
             }
 
             // Check if the new position is within the bounds of the world
-            if (isValidPosition(currentX, currentY)) {
+            if (isValid(currentX, currentY)) {
                 // Check if the new position is a room
                 int adjacentRoomIndex = Graph.getNodeIndex(currentX, currentY); // Implement method to get adjacent room index
                 if (adjacentRoomIndex != -1) {
@@ -234,10 +217,7 @@ public class World {
         }
     }
 
-    public static boolean isValidPosition(int x, int y) {
-        // Implementation to check if the given position (x, y) is within the bounds of the world
-        return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
-    }
+
 
 
 

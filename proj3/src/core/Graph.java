@@ -29,7 +29,7 @@ public class Graph {
             for (int y = 0; y < height; y++) {
                 if (isValid(x, y)) {
                     int nodeIndex = getNodeIndex(x, y);
-                    // Check adjacent positions
+                    // Check adjacent positions (Credits to ChatGPT for this part of the method)
                     int[] dx = {1, -1, 0, 0};
                     int[] dy = {0, 0, 1, -1};
                     for (int i = 0; i < 4; i++) {
@@ -48,7 +48,7 @@ public class Graph {
         }
     }
 
-    private boolean isValid(int x, int y) {
+    public boolean isValid(int x, int y) {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
