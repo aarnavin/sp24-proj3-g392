@@ -18,7 +18,7 @@ public class World {
     private static int MAX_WIDTH = 4;
     private static int MAX_HEIGHT = 8;
     private static Double MIN_AREA_PERCENT = 0.25;
-    private static Double MAX_AREA_PERCENT = 0.5;
+    private static Double MAX_AREA_PERCENT = 0.6;
 
     private static final int WIDTH = 40;
     private static final int HEIGHT = 40;
@@ -40,7 +40,8 @@ public class World {
 
         TETile[][] randomWorld = new TETile[WIDTH][HEIGHT];
 
-        generateRoom(randomWorld);
+        initialize(randomWorld);
+        generateRooms(randomWorld);
         //generateHallways(world);
 
         ter.renderFrame(randomWorld);
@@ -65,20 +66,21 @@ public class World {
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
     }
 
-    public static void generateRoom(TETile[][] tiles) {
-        // Generate random dimensions
-        int randomWidth =  generateWidth();
-        int randomHeight = generateHeight();
-        int startX = generateStartX();
-        int startY = generateStartY();
-
-
+    public static void initialize(TETile[][] tiles) {
         // Initialize all tiles with a default tile
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
                 tiles[x][y] = Tileset.NOTHING;
             }
         }
+    }
+
+    public static void generateRoom(TETile[][] tiles) {
+        // Generate random dimensions
+        int randomWidth =  generateWidth();
+        int randomHeight = generateHeight();
+        int startX = generateStartX();
+        int startY = generateStartY();
 
         // Generate room structure based on the graph from a random point (startX, startY)
         for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
