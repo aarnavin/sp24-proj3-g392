@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Random;
 
 public class Graph {
-    private int width;
-    private int height;
+    private static int width;
+    private static int height;
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private static final long SEED = 2873123;
     private static final Random RANDOM = new Random(SEED);
@@ -52,7 +52,7 @@ public class Graph {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
-    private int getNodeIndex(int x, int y) {
+    public static int getNodeIndex(int x, int y) {
         return x * height + y;
     }
 
@@ -63,11 +63,12 @@ public class Graph {
         return nodeIndex >= 0 && nodeIndex < adjacencyList.size();
     }
 
-    public int getWidth() {
+    public static int getWidth() {
         return width;
     }
 
-    public int getHeight() {
+    public static int getHeight() {
         return height;
     }
+
 }

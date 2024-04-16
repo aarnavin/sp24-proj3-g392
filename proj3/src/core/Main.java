@@ -15,7 +15,7 @@ public class Main {
         ter.initialize(WIDTH, HEIGHT);
 
         TETile[][] randomTiles = new TETile[WIDTH][HEIGHT];
-        generateHallway(randomTiles);
+
 
         ter.renderFrame(randomTiles);
     }
