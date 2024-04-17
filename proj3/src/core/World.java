@@ -22,7 +22,9 @@ public class World {
     private static Double MAX_AREA_PERCENT = 0.6;
 
     private static final int WIDTH = 40;
+    private static final int W_LOWER_BOUND = 1;
     private static final int HEIGHT = 40;
+    private static final int H_LOWER_BOUND = 1;
     private static final long SEED = 2873;
     private static final Random RANDOM = new Random(SEED);
 
@@ -44,10 +46,10 @@ public class World {
         return RANDOM.nextInt(MAX_HEIGHT - MIN_HEIGHT + 1) + MIN_HEIGHT;
     }
     public int generateStartX() {
-        return RANDOM.nextInt(WIDTH);
+        return RANDOM.nextInt(WIDTH - 4 - W_LOWER_BOUND) + W_LOWER_BOUND; // to fix falling rooms
     }
     public int generateStartY() {
-        return RANDOM.nextInt(HEIGHT);
+        return RANDOM.nextInt(HEIGHT - 8 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
     }
 
     public boolean isValid(int x, int y) {
