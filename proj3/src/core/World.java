@@ -25,7 +25,7 @@ public class World {
     private static final int W_LOWER_BOUND = 1;
     private static final int HEIGHT = 40;
     private static final int H_LOWER_BOUND = 1;
-    private static final long SEED = 2873542;
+    private static final long SEED = 287352;
     private static final Random RANDOM = new Random(SEED);
 
 
