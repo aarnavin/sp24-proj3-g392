@@ -13,8 +13,7 @@ public class World {
 
     private int width;
     private int height;
-    private static TETile[][] world;
-    private Graph graph;
+    private TETile[][] world;
     private static int MIN_WIDTH = 2;
     private static int MAX_WIDTH = 4;
     private static int MIN_HEIGHT = 2;
@@ -28,56 +27,44 @@ public class World {
     private static final Random RANDOM = new Random(SEED);
 
 
-
-    public World(int width, int height) {
-        this.width = width;
-        this.height = height;
-        world = new TETile[width][height];
-        graph = new Graph(width, height);
+    public World() {
+        world = new TETile[WIDTH][HEIGHT];
+        initialize();
+        generateRooms();
+        //generateHHallways();
+        //generateVHallways();
+        addWalls();
     }
 
-    public static void main(String[] args) {
-        TERenderer ter = new TERenderer();
-        ter.initialize(WIDTH, HEIGHT);
-
-        TETile[][] randomWorld = new TETile[WIDTH][HEIGHT];
-
-        initialize(randomWorld);
-        generateRooms(randomWorld);
-        //generateHallways(world);
-
-        ter.renderFrame(randomWorld);
-    }
-
-    public static int generateWidth() {
+    public int generateWidth() {
         return RANDOM.nextInt(MAX_WIDTH - MIN_WIDTH + 1) + MIN_WIDTH; // Credit to ChatGPT for this logic
     }
 
-    public static int generateHeight() {
+    public int generateHeight() {
         return RANDOM.nextInt(MAX_HEIGHT - MIN_HEIGHT + 1) + MIN_HEIGHT;
     }
-    public static int generateStartX() {
+    public int generateStartX() {
         return RANDOM.nextInt(WIDTH);
     }
-    public static int generateStartY() {
+    public int generateStartY() {
         return RANDOM.nextInt(HEIGHT);
     }
 
-    public static boolean isValid(int x, int y) {
+    public boolean isValid(int x, int y) {
         // Implementation to check if the given position (x, y) is within the bounds of the world
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
     }
 
-    public static void initialize(TETile[][] tiles) {
+    public void initialize() {
         // Initialize all tiles with a default tile
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
-                tiles[x][y] = Tileset.NOTHING;
+                world[x][y] = Tileset.NOTHING;
             }
         }
     }
 
-    public static void generateRoom(TETile[][] tiles) {
+    public void generateRoom() {
         // Generate random dimensions
         int randomWidth =  generateWidth();
         int randomHeight = generateHeight();
@@ -87,44 +74,149 @@ public class World {
         // Generate room structure based on the graph from a random point (startX, startY)
         for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
             for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
-                if (isValid(x, y)) {
-                    tiles[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
-                } else {
-                    tiles[x][y] = Tileset.NOTHING; // Set nothing tiles for non-node positions
+                if (isValid(x, y) && world[x][y] != Tileset.FLOOR) {
+                    world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
                 }
             }
         }
     }
 
-    public static void generateRooms(TETile[][] tiles) {
+    public void generateRooms() {
         double totalAreaPercent = 0.0;
 
         // Generate rooms until the total area percentage meets the specified criteria
         while (totalAreaPercent < MIN_AREA_PERCENT) {
             // Generate a new room
-            generateRoom(tiles);
-
-            // Calculate the total area of the generated rooms
-            int totalArea = calculateTotalArea(tiles);
+            generateRoom();
 
             // Calculate the total area percentage
-            totalAreaPercent = (double) totalArea / (WIDTH * HEIGHT);
+            totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
         }
     }
 
-    private static int calculateTotalArea(TETile[][] tiles) {
+    private int calculateTotalArea() {
         int totalArea = 0;
 
         // Iterate through all tiles to count the number of floor tiles
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
-                if (tiles[x][y] == Tileset.FLOOR) {
+                if (world[x][y] == Tileset.FLOOR) {
                     totalArea++;
                 }
             }
         }
 
         return totalArea;
+    }
+
+    private void generateHHallways() {
+        double totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
+        ;
+
+
+        // Generate horizontal hallways
+        for (int y = 1; y < HEIGHT - 1; y += 2) {
+            for (int x = 0; x < WIDTH - 1; x++) {
+                // Generate hallways until the total area percentage meets the specified criteria
+                while (totalAreaPercent < 0.31) {
+                    // Check that hallway starts from the edge of a room
+                    if (world[x][y] == Tileset.FLOOR && world[x + 1][y] == Tileset.NOTHING) {
+                        for (int i = x; i <= x + 1; i++) {
+                            world[i][y] = Tileset.FLOOR;
+                        }
+                    }
+                    // Calculate the total area percentage
+                    totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
+                }
+            }
+            // Generate vertical hallways
+            for (int x = 1; x < WIDTH - 1; x += 2) {
+                for (int y1 = 0; y1 < HEIGHT - 1; y1++) {
+                    while (totalAreaPercent < 0.32) {
+                        if (world[x][y1] == Tileset.FLOOR && world[x][y1 + 1] == Tileset.NOTHING) {
+                            for (int i = y1; i <= y1 + 1; i++) {
+                                world[x][i] = Tileset.FLOOR;
+                            }
+                        }
+                        // Calculate the total area percentage
+                        totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
+                    }
+                }
+            }
+        }
+    }
+
+    private void generateVHallways() {
+        double totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);;
+
+        // Generate hallways until the total area percentage meets the specified criteria
+        while (totalAreaPercent < 0.32) {
+            // Generate vertical hallways
+            for (int x = 1; x < WIDTH - 1; x += 2) {
+                for (int y = 0; y < HEIGHT - 1; y++) {
+                    if (world[x][y] == Tileset.FLOOR && world[x][y + 1] == Tileset.NOTHING) {
+                        for (int i = y; i <= y + 1; i++) {
+                            world[x][i] = Tileset.FLOOR;
+                        }
+                    }
+                    // Calculate the total area percentage
+                    totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
+                }
+            }
+        }
+    }
+
+    // adds walls at the end
+    public void addWalls() {
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                // Check if the current tile is NOTHING
+                if (world[x][y] == Tileset.NOTHING) {
+                    // Check if the current tile has a neighboring tile that is FLOOR
+                    if (hasNeighbors(x, y)) {
+                        // Set the current tile to WALL
+                        world[x][y] = Tileset.WALL;
+                    }
+                }
+            }
+        }
+    }
+
+    // Helper method that checks for neighbors, ie FLOOR tiles
+    public boolean hasNeighbors(int x, int y) {
+        // @Source ChatGPT for the use of a nested array to check for offsets
+        int[][] offsets = {
+                {-1, 0}, {1, 0}, // Left and right
+                {0, -1}, {0, 1}, // Up and down
+                {-1, -1}, {-1, 1}, // Diagonals
+                {1, -1}, {1, 1}
+        };
+
+        // Check all adjacent tiles
+        for (int[] offset : offsets) {
+            int newX = x + offset[0];
+            int newY = y + offset[1];
+
+            // Check if the adjacent tile is within bounds
+            if (newX >= 0 && newX < WIDTH && newY >= 0 && newY < HEIGHT) {
+                // If any adjacent tile is not NOTHING, it has a neighbor
+                if (world[newX][newY] == Tileset.FLOOR) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public void draw() {
+        TERenderer ter = new TERenderer();
+        ter.initialize(WIDTH, HEIGHT);
+        ter.renderFrame(world); // Render the world
+    }
+
+    public static void main(String[] args) {
+        World world = new World();
+        world.draw();
     }
 /**
     public static int getRoomStartX(int roomIndex, TETile[][] tiles) {
@@ -359,9 +451,7 @@ public class World {
 
     */
 
-    public void addWalls(TETile[][] world) {
 
-    }
 
 
 }
