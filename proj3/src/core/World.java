@@ -15,14 +15,16 @@ public class World {
     private int height;
     private static TETile[][] world;
     private Graph graph;
+    private static int MIN_WIDTH = 2;
     private static int MAX_WIDTH = 4;
+    private static int MIN_HEIGHT = 2;
     private static int MAX_HEIGHT = 8;
-    private static Double MIN_AREA_PERCENT = 0.25;
+    private static Double MIN_AREA_PERCENT = 0.3;
     private static Double MAX_AREA_PERCENT = 0.6;
 
     private static final int WIDTH = 40;
     private static final int HEIGHT = 40;
-    private static final long SEED = 2873123;
+    private static final long SEED = 2873;
     private static final Random RANDOM = new Random(SEED);
 
 
@@ -48,11 +50,11 @@ public class World {
     }
 
     public static int generateWidth() {
-        return RANDOM.nextInt(MAX_WIDTH + 1);
+        return RANDOM.nextInt(MAX_WIDTH - MIN_WIDTH + 1) + MIN_WIDTH; // Credit to ChatGPT for this logic
     }
 
     public static int generateHeight() {
-        return RANDOM.nextInt(MAX_WIDTH + 1);
+        return RANDOM.nextInt(MAX_HEIGHT - MIN_HEIGHT + 1) + MIN_HEIGHT;
     }
     public static int generateStartX() {
         return RANDOM.nextInt(WIDTH);
