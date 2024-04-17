@@ -1,5 +1,6 @@
 import core.AutograderBuddy;
 import core.Graph;
+import core.World;
 import edu.princeton.cs.algs4.StdDraw;
 import org.junit.jupiter.api.Test;
 import tileengine.TERenderer;
@@ -29,6 +30,6 @@ public class WorldGenTests {
 
     @Test
     public void graphTest() {
-        Graph my = new Graph(10, 10);
+        World my = new World();
     }
 }

@@ -14,9 +14,9 @@ public class World {
     private int width;
     private int height;
     private TETile[][] world;
-    private static int MIN_WIDTH = 2;
+    private static int MIN_WIDTH = 3;
     private static int MAX_WIDTH = 4;
-    private static int MIN_HEIGHT = 2;
+    private static int MIN_HEIGHT = 3;
     private static int MAX_HEIGHT = 8;
     private static Double MIN_AREA_PERCENT = 0.3;
     private static Double MAX_AREA_PERCENT = 0.6;
@@ -25,16 +25,19 @@ public class World {
     private static final int W_LOWER_BOUND = 1;
     private static final int HEIGHT = 40;
     private static final int H_LOWER_BOUND = 1;
-    private static final long SEED = 2872;
+    private static final long SEED = 28752;
     private static final Random RANDOM = new Random(SEED);
+    private ArrayList<Integer> myRooms;
+    private WeightedQuickUnionUF tracker;
 
 
     public World() {
         world = new TETile[WIDTH][HEIGHT];
+        myRooms = new ArrayList<>();
         initialize();
         generateRooms();
-        //generateHHallways();
-        //generateVHallways();
+        tracker = new WeightedQuickUnionUF(WIDTH * HEIGHT);
+        //generateHallways();
         //addWalls();
     }
 
@@ -49,12 +52,16 @@ public class World {
         return RANDOM.nextInt(WIDTH - 4 - W_LOWER_BOUND) + W_LOWER_BOUND; // to fix falling rooms
     }
     public int generateStartY() {
-        return RANDOM.nextInt(HEIGHT - 8 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
+        return RANDOM.nextInt(HEIGHT - 6 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
     }
 
     public boolean isValid(int x, int y) {
         // Implementation to check if the given position (x, y) is within the bounds of the world
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
+    }
+
+    public static int getNodeIndex(int x, int y) {
+        return x * HEIGHT + y;
     }
 
     public void initialize() {
@@ -73,14 +80,19 @@ public class World {
         int startX = generateStartX();
         int startY = generateStartY();
 
+        int topX = startX + randomWidth - 2;
+        int topY = startY + randomHeight - 2;
+
         if (world[startX][startY] == Tileset.FLOOR || hasNeighbors(startX, startY)) {
             generateRooms();
-        } else {
+        } 
+        else {
             // Generate room structure based on the graph from a random point (startX, startY)
             for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
                 for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
                     if (isValid(x, y) && world[x][y] == Tileset.NOTHING) {
                         world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
+                        myRooms.add(getNodeIndex(x, y));
                     }
                 }
             }
@@ -115,6 +127,59 @@ public class World {
         return totalArea;
     }
 
+    private void generateHHallway(int x, int startY, int endY) {
+        int minY = Math.min(startY, endY);
+        int maxY = Math.max(startY, endY);
+        for (int y = minY; y <= maxY; y++) {
+            world[x][y] = Tileset.FLOOR;
+        }
+    }
+
+    private void generateVHallway(int startX, int endX, int y) {
+        int minX = Math.min(startX, endX);
+        int maxX = Math.max(startX, endX);
+        for (int x = minX; x <= maxX; x++) {
+            world[x][y] = Tileset.FLOOR;
+        }
+    }
+
+    public void generateHallway(int nodeIndex1, int nodeIndex2) {
+        int x1 = nodeIndex1 / HEIGHT; // x-coordinate of node 1
+        int y1 = nodeIndex1 % HEIGHT; // y-coordinate of node 1
+        int x2 = nodeIndex2 / HEIGHT; // x-coordinate of node 2
+        int y2 = nodeIndex2 % HEIGHT; // y-coordinate of node 2
+
+        // Randomly choose the first type of hallway
+        boolean horizontalFirst = RANDOM.nextDouble() < 0.5;
+
+            if (horizontalFirst) {
+                generateHHallway(x1, y1, y2);
+                generateVHallway(x1, x2, y2);
+            } else {
+                generateVHallway(x1, x2, y2);
+                generateHHallway(x1, y1, y2);
+            }
+            tracker.union(nodeIndex1, nodeIndex2);
+
+    }
+
+    public void generateHallways() {
+        double totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
+            // Generate a new hallway
+            for (int room1 : myRooms) {
+                for (int room2 :myRooms) {
+                // Don't connect the same room
+                if (room1 != room2) {
+                    // Check that all rooms in the list of rooms are in one set
+                    generateHallway(room1, room2);
+                }
+            }
+        }
+    }
+
+
+
+/**
     private void generateHHallways() {
         double totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
         ;
@@ -171,7 +236,7 @@ public class World {
             }
         }
     }
-
+*/
     // adds walls at the end
     public void addWalls() {
         for (int x = 0; x < WIDTH; x++) {
