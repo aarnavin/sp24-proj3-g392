@@ -1,8 +1,13 @@
 package core;
 
+<<<<<<< HEAD
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 
 import java.util.ArrayList;
+=======
+import java.util.ArrayList;
+import java.util.List;
+>>>>>>> 8e6462d88d17bc09c90e15584fe17466d70398a0
 import java.util.Random;
 
 public class Graph {
@@ -72,6 +77,7 @@ public class Graph {
         return height;
     }
 
+<<<<<<< HEAD
     public ArrayList<ArrayList<Integer>> getComponents() {
         ArrayList<ArrayList<Integer>> components = new ArrayList<>();
         boolean[] visited = new boolean[width * height];
@@ -104,4 +110,6 @@ public class Graph {
         }
         return unionFind;
     }
+=======
+>>>>>>> 8e6462d88d17bc09c90e15584fe17466d70398a0
 }
