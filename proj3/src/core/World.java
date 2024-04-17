@@ -35,7 +35,7 @@ public class World {
         generateRooms();
         //generateHHallways();
         //generateVHallways();
-        addWalls();
+        //addWalls();
     }
 
     public int generateWidth() {
@@ -73,11 +73,15 @@ public class World {
         int startX = generateStartX();
         int startY = generateStartY();
 
-        // Generate room structure based on the graph from a random point (startX, startY)
-        for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
-            for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
-                if (isValid(x, y) && world[x][y] != Tileset.FLOOR) {
-                    world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
+        if (world[startX][startY] == Tileset.FLOOR || hasNeighbors(startX, startY)) {
+            generateRooms();
+        } else {
+            // Generate room structure based on the graph from a random point (startX, startY)
+            for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
+                for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
+                    if (isValid(x, y) && world[x][y] == Tileset.NOTHING) {
+                        world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
+                    }
                 }
             }
         }
