@@ -13,17 +13,16 @@ public class World {
     private int width;
     private int height;
     private TETile[][] world;
-    private static int MIN_WIDTH = 3;
-    private static int MAX_WIDTH = 4;
-    private static int MIN_HEIGHT = 3;
-    private static int MAX_HEIGHT = 8;
-    private static final Double MIN_AREA_PERCENT = 0.3;
-    private static final int WIDTH = 40;
-    private static final int W_LOWER_BOUND = 1;
-    private static final int HEIGHT = 40;
-    private static final int H_LOWER_BOUND = 1;
-    private static final int MINE = 350;
-    private static final long SEED = 12321;
+    private int MIN_WIDTH = 3;
+    private int MAX_WIDTH = 4;
+    private int MIN_HEIGHT = 3;
+    private int MAX_HEIGHT = 8;
+    private final Double MIN_AREA_PERCENT = 0.3;
+    private final int WIDTH = 40;
+    private final int W_LOWER_BOUND = 1;
+    private final int HEIGHT = 40;
+    private final int H_LOWER_BOUND = 1;
+    private final long SEED = 12321;
     private Random RANDOM;
     private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
@@ -63,14 +62,6 @@ public class World {
     public boolean isValid(int x, int y) {
         // Implementation to check if the given position (x, y) is within the bounds of the world
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
-    }
-
-    public static int getNodeIndex(int x, int y) {
-        return x * HEIGHT + y;
-    }
-
-    public static int getRoomId(Room myRoom) {
-        return myRoom.getId();
     }
 
     public void initialize() {
