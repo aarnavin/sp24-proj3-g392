@@ -23,14 +23,14 @@ public class World {
     private static final int HEIGHT = 40;
     private static final int H_LOWER_BOUND = 1;
     private static final int MINE = 350;
-    private static final long SEED = 12321;
+    //private static final long seed = 12321;
     private Random RANDOM;
     private ArrayList<Integer> myRooms;
     private WeightedQuickUnionUF tracker;
 
 
-    public World(long SEED) {
-        RANDOM = new Random(SEED);
+    public World(long seed) {
+        RANDOM = new Random(seed);
 
         world = new TETile[WIDTH][HEIGHT];
         myRooms = new ArrayList<>();
