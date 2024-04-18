@@ -23,9 +23,9 @@ public class World {
     private static final int HEIGHT = 40;
     private static final int H_LOWER_BOUND = 1;
     private static final int MINE = 350;
-    //private static final long seed = 12321;
+    private static final long SEED = 12321;
     private Random RANDOM;
-    private ArrayList<Integer> myRooms;
+    private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
 
 
@@ -36,7 +36,7 @@ public class World {
         myRooms = new ArrayList<>();
         initialize();
         generateRooms();
-        tracker = new WeightedQuickUnionUF(WIDTH * HEIGHT);
+        tracker = new WeightedQuickUnionUF(myRooms.size());
         generateHallways();
         replaceFlower();
         addWalls();
@@ -57,7 +57,7 @@ public class World {
         return RANDOM.nextInt(WIDTH - 4 - W_LOWER_BOUND) + W_LOWER_BOUND; // to fix falling rooms
     }
     public int generateStartY() {
-        return RANDOM.nextInt(HEIGHT - 7 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
+        return RANDOM.nextInt(HEIGHT - 8 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
     }
 
     public boolean isValid(int x, int y) {
@@ -67,6 +67,10 @@ public class World {
 
     public static int getNodeIndex(int x, int y) {
         return x * HEIGHT + y;
+    }
+
+    public static int getRoomId(Room myRoom) {
+        return myRoom.getId();
     }
 
     public void initialize() {
@@ -85,6 +89,10 @@ public class World {
         int startX = generateStartX();
         int startY = generateStartY();
 
+        int roomId = myRooms.size();
+
+        Room thisRoom = new Room(roomId, startX, startY, width, height);
+
         int topX = startX + randomWidth - 1;
         int topY = startY + randomHeight - 1;
 
@@ -98,10 +106,10 @@ public class World {
                 for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
                     if (isValid(x, y) && world[x][y] == Tileset.NOTHING) {
                         world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
-                        myRooms.add(getNodeIndex(x, y));
                     }
                 }
             }
+            myRooms.add(thisRoom);
         }
     }
 
@@ -177,11 +185,11 @@ public class World {
         }
     }
 
-    public void generateHallway(int nodeIndex1, int nodeIndex2) {
-        int x1 = nodeIndex1 / HEIGHT; // x-coordinate of node 1
-        int y1 = nodeIndex1 % HEIGHT; // y-coordinate of node 1
-        int x2 = nodeIndex2 / HEIGHT; // x-coordinate of node 2
-        int y2 = nodeIndex2 % HEIGHT; // y-coordinate of node 2
+    public void generateHallway(Room room1, Room room2) {
+        int x1 = room1.getStartX(); // x-coordinate of node 1
+        int y1 = room1.getStartY(); // y-coordinate of node 1
+        int x2 = room2.getStartX(); // x-coordinate of node 2
+        int y2 = room2.getStartY(); // y-coordinate of node 2
 
         // Randomly choose the first type of hallway
         boolean horizontalFirst = RANDOM.nextDouble() < 0.5;
@@ -192,7 +200,8 @@ public class World {
             generateHHallway(x1, x2, y2);
             generateVHallway(x1, y1, y2);
         }
-        tracker.union(nodeIndex1, nodeIndex2);
+
+        tracker.union(room1.getId(), room2.getId());
     }
 
     public void generateHallwaysHelper() {
@@ -208,14 +217,12 @@ public class World {
         // Connect the randomly chosen rooms with a hallway
         generateHallway(myRooms.get(roomIndex1), myRooms.get(roomIndex2));
 
-        myRooms.remove(roomIndex1);
-        myRooms.remove(roomIndex2);
     }
 
     public void generateHallways() {
         int numRooms = myRooms.size();
         int boardSize = HEIGHT * WIDTH;
-        while (tracker.count() >= boardSize - numRooms + MINE) {
+        while (tracker.count() != 1) {
             generateHallwaysHelper();
         }
     }

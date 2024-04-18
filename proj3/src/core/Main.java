@@ -14,7 +14,7 @@ public class Main {
         // build your own world!
         TERenderer ter = new TERenderer();
         ter.initialize(WIDTH, HEIGHT);
-        TETile[][] world = getWorldFromInput("12321"); // Example input string
+        TETile[][] world = getWorldFromInput("n123s"); // Example input string
         ter.renderFrame(world);
     }
 }
