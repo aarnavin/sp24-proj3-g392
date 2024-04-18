@@ -25,7 +25,7 @@ public class World {
     private static final int W_LOWER_BOUND = 1;
     private static final int HEIGHT = 40;
     private static final int H_LOWER_BOUND = 1;
-    private static final long SEED = 28752;
+    private static final long SEED = 5228;
     private static final Random RANDOM = new Random(SEED);
     private ArrayList<Integer> myRooms;
     private WeightedQuickUnionUF tracker;
@@ -37,8 +37,9 @@ public class World {
         initialize();
         generateRooms();
         tracker = new WeightedQuickUnionUF(WIDTH * HEIGHT);
-        //generateHallways();
-        //addWalls();
+        generateHallways();
+        replaceFlower();
+        addWalls();
     }
 
     public int generateWidth() {
@@ -52,7 +53,7 @@ public class World {
         return RANDOM.nextInt(WIDTH - 4 - W_LOWER_BOUND) + W_LOWER_BOUND; // to fix falling rooms
     }
     public int generateStartY() {
-        return RANDOM.nextInt(HEIGHT - 6 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
+        return RANDOM.nextInt(HEIGHT - 7 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
     }
 
     public boolean isValid(int x, int y) {
@@ -80,12 +81,14 @@ public class World {
         int startX = generateStartX();
         int startY = generateStartY();
 
-        int topX = startX + randomWidth - 2;
-        int topY = startY + randomHeight - 2;
+        int topX = startX + randomWidth - 1;
+        int topY = startY + randomHeight - 1;
 
         if (world[startX][startY] == Tileset.FLOOR || hasNeighbors(startX, startY)) {
-            generateRooms();
-        } 
+            generateRoom();
+        } else if (world[topX][topY] == Tileset.FLOOR || hasNeighbors(topX, topY)) {
+            generateRoom();
+        }
         else {
             // Generate room structure based on the graph from a random point (startX, startY)
             for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
@@ -127,19 +130,47 @@ public class World {
         return totalArea;
     }
 
-    private void generateHHallway(int x, int startY, int endY) {
-        int minY = Math.min(startY, endY);
-        int maxY = Math.max(startY, endY);
-        for (int y = minY; y <= maxY; y++) {
-            world[x][y] = Tileset.FLOOR;
+    private void generateVHallway(int x, int startY, int endY) {
+        if (startY < endY) {
+            for (int y = startY; y <= endY; y++) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else {
+                    if (y != startY && world[x][y] == Tileset.FLOOR) {
+                        break; // Hallway already exists in this column, consider the hallway complete
+                    }
+                }
+            }
+        } else {
+            for (int y = startY; y >= endY; y--) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else {
+                    if (y != startY && world[x][y] == Tileset.FLOOR) {
+                        break; // Hallway already exists in this column, consider the hallway complete
+                    }
+                }
+            }
         }
     }
 
-    private void generateVHallway(int startX, int endX, int y) {
-        int minX = Math.min(startX, endX);
-        int maxX = Math.max(startX, endX);
-        for (int x = minX; x <= maxX; x++) {
-            world[x][y] = Tileset.FLOOR;
+    private void generateHHallway(int startX, int endX, int y) {
+        if (startX < endX) {
+            for (int x = startX; x <= endX; x++) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else if (world[x][y] == Tileset.FLOOR) {
+                    break; // Hallway already exists in this row, consider the hallway complete
+                }
+            }
+        } else {
+            for (int x = startX; x >= endX; x--) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else if (world[x][y] == Tileset.FLOOR) {
+                    break; // Hallway already exists in this row, consider the hallway complete
+                }
+            }
         }
     }
 
@@ -152,31 +183,54 @@ public class World {
         // Randomly choose the first type of hallway
         boolean horizontalFirst = RANDOM.nextDouble() < 0.5;
 
-            if (horizontalFirst) {
-                generateHHallway(x1, y1, y2);
-                generateVHallway(x1, x2, y2);
+            if (!horizontalFirst) {
+                generateVHallway(x1, y1, y2);
+                generateHHallway(x1, x2, y1);
             } else {
-                generateVHallway(x1, x2, y2);
-                generateHHallway(x1, y1, y2);
+                generateHHallway(x1, x2, y2);
+                generateVHallway(x1, y1, y2);
             }
+            System.out.println(tracker.count());
             tracker.union(nodeIndex1, nodeIndex2);
+            System.out.println(tracker.count());
 
     }
 
+    public void generateHallwaysHelper() {
+        int numRooms = myRooms.size();
+        System.out.println(numRooms);
+
+        int roomIndex1 = RANDOM.nextInt(numRooms);
+        int roomIndex2 = RANDOM.nextInt(numRooms);
+        while (roomIndex1 == roomIndex2) {
+            // Ensure that roomIndex1 and roomIndex2 are different
+            roomIndex2 = RANDOM.nextInt(numRooms);
+        }
+
+        // Connect the randomly chosen rooms with a hallway
+        generateHallway(myRooms.get(roomIndex1), myRooms.get(roomIndex2));
+
+        myRooms.remove(roomIndex1);
+        myRooms.remove(roomIndex2);
+    }
+
     public void generateHallways() {
-        double totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
-            // Generate a new hallway
-            for (int room1 : myRooms) {
-                for (int room2 :myRooms) {
-                // Don't connect the same room
-                if (room1 != room2) {
-                    // Check that all rooms in the list of rooms are in one set
-                    generateHallway(room1, room2);
+        int numRooms = myRooms.size();
+        int boardSize = HEIGHT * WIDTH;
+        while (tracker.count() >= boardSize - numRooms + 350) {
+            generateHallwaysHelper();
+        }
+    }
+
+    public void replaceFlower() {
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                if (world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOOR;
                 }
             }
         }
     }
-
 
 
 /**
