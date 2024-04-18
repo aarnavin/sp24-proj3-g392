@@ -3,6 +3,7 @@ package core;
 import tileengine.TERenderer;
 import tileengine.TETile;
 
+import static core.AutograderBuddy.getWorldFromInput;
 import static core.World.*;
 
 public class Main {
@@ -13,10 +14,7 @@ public class Main {
         // build your own world!
         TERenderer ter = new TERenderer();
         ter.initialize(WIDTH, HEIGHT);
-
-        TETile[][] randomTiles = new TETile[WIDTH][HEIGHT];
-
-
-        ter.renderFrame(randomTiles);
+        TETile[][] world = getWorldFromInput("12321"); // Example input string
+        ter.renderFrame(world);
     }
 }

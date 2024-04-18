@@ -20,16 +20,11 @@ public class WorldGenTests {
 
     @Test
     public void basicInteractivityTest() {
-        // TODO: write a test that uses an input like "n123swasdwasd"
+        World myworld = new World(12321);
     }
 
     @Test
     public void basicSaveTest() {
         // TODO: write a test that calls getWorldFromInput twice, with "n123swasd:q" and with "lwasd"
-    }
-
-    @Test
-    public void graphTest() {
-        World my = new World();
     }
 }

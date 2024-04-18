@@ -24,12 +24,14 @@ public class World {
     private static final int H_LOWER_BOUND = 1;
     private static final int MINE = 350;
     private static final long SEED = 12321;
-    private static final Random RANDOM = new Random(SEED);
+    private Random RANDOM;
     private ArrayList<Integer> myRooms;
     private WeightedQuickUnionUF tracker;
 
 
-    public World() {
+    public World(long SEED) {
+        RANDOM = new Random(SEED);
+
         world = new TETile[WIDTH][HEIGHT];
         myRooms = new ArrayList<>();
         initialize();
@@ -38,6 +40,10 @@ public class World {
         generateHallways();
         replaceFlower();
         addWalls();
+    }
+
+    public TETile[][] getWorld() {
+        return world;
     }
 
     public int generateWidth() {
@@ -272,8 +278,8 @@ public class World {
         ter.renderFrame(world); // Render the world
     }
 
-    public static void main(String[] args) {
+    /**public static void main(String[] args) {
         World world = new World();
         world.draw();
-    }
+    }*/
 }
