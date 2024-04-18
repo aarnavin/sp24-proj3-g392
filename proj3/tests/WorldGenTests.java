@@ -20,7 +20,7 @@ public class WorldGenTests {
 
     @Test
     public void basicInteractivityTest() {
-        World myworld = new World(12321);
+        World myworld = new World(69960558);
     }
 
     @Test

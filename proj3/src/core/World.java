@@ -18,7 +18,7 @@ public class World {
     private int MIN_HEIGHT = 3;
     private int MAX_HEIGHT = 8;
     private final Double MIN_AREA_PERCENT = 0.3;
-    private final int WIDTH = 40;
+    private final int WIDTH = 60;
     private final int W_LOWER_BOUND = 1;
     private final int HEIGHT = 40;
     private final int H_LOWER_BOUND = 1;
@@ -211,9 +211,7 @@ public class World {
     }
 
     public void generateHallways() {
-        int numRooms = myRooms.size();
-        int boardSize = HEIGHT * WIDTH;
-        while (tracker.count() != 1) {
+        while (tracker.count() > 1) {
             generateHallwaysHelper();
         }
     }
