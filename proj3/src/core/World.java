@@ -37,8 +37,8 @@ public class World {
         generateRooms();
         tracker = new WeightedQuickUnionUF(myRooms.size());
         generateHallways();
-        replaceFlower();
-        addWalls();
+        //replaceFlower();
+        //addWalls();
     }
 
     public TETile[][] getWorld() {
@@ -147,7 +147,7 @@ public class World {
         return totalArea;
     }
 
-    private void generateVHallway(int x, int startY, int endY) {
+    private void generateVHallway(int x, int startY, int endY, boolean horizontalFirst) {
         int startX = x;
         if (startY < endY) {
             for (int y = startY; y <= endY; y++) {
@@ -155,11 +155,12 @@ public class World {
                     world[x][y] = Tileset.FLOWER;
                 } else {
                     if (y != startY && world[x][y] == Tileset.FLOOR) {
-                        if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
-                            break;
-                        }
                         // Ran into another room while trying to reach destination
-                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                        if (horizontalFirst) {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, endY));
+                        } else {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                        }
                     }
                 }
             }
@@ -169,29 +170,30 @@ public class World {
                     world[x][y] = Tileset.FLOWER;
                 } else {
                     if (y != startY && world[x][y] == Tileset.FLOOR) {
-                        if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
-                            break;
-                        }
                         // Ran into another room while trying to reach destination
-                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                        if (horizontalFirst) {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, endY));
+                        } else {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                        }
                     }
                 }
             }
         }
     }
 
-    private void generateHHallway(int startX, int endX, int y) {
+    private void generateHHallway(int startX, int endX, int y, boolean horizontalFirst) {
         int startY = y;
         if (startX < endX) {
             for (int x = startX; x <= endX; x++) {
                 if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
                     world[x][y] = Tileset.FLOWER;
                 } else if (world[x][y] == Tileset.FLOOR) {
-                    if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
-                        break;
+                    if (horizontalFirst) {
+                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                    } else {
+                        tracker.union(getRoomId(x, y), getRoomId(endX, startY));
                     }
-                    // Ran into another room while trying to reach destination
-                    tracker.union(getRoomId(x, y), getRoomId(startX, startY));
                 }
             }
         } else {
@@ -199,11 +201,12 @@ public class World {
                 if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
                     world[x][y] = Tileset.FLOWER;
                 } else if (world[x][y] == Tileset.FLOOR) {
-                    if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
-                        break;
-                    }
                     // Ran into another room while trying to reach destination
-                    tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                    if (horizontalFirst) {
+                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                    } else {
+                        tracker.union(getRoomId(x, y), getRoomId(endX, startY));
+                    }
                 }
             }
         }
@@ -218,11 +221,11 @@ public class World {
         // Randomly choose the first type of hallway
         boolean horizontalFirst = RANDOM.nextDouble() < 0.5;
         if (!horizontalFirst) {
-            generateVHallway(x1, y1, y2);
-            generateHHallway(x1, x2, y2);
+            generateVHallway(x1, y1, y2, horizontalFirst);
+            generateHHallway(x1, x2, y2, horizontalFirst);
         } else {
-            generateHHallway(x1, x2, y2);
-            generateVHallway(x1, y1, y2);
+            generateHHallway(x1, x2, y1, horizontalFirst);
+            generateVHallway(x2, y1, y2, horizontalFirst);
         }
     }
 
