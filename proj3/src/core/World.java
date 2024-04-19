@@ -37,8 +37,8 @@ public class World {
         generateRooms();
         tracker = new WeightedQuickUnionUF(myRooms.size());
         generateHallways();
-        //replaceFlower();
-        //addWalls();
+        replaceFlower();
+        addWalls();
     }
 
     public TETile[][] getWorld() {
