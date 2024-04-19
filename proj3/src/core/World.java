@@ -219,7 +219,7 @@ public class World {
         boolean horizontalFirst = RANDOM.nextDouble() < 0.5;
         if (!horizontalFirst) {
             generateVHallway(x1, y1, y2);
-            generateHHallway(x1, x2, y1);
+            generateHHallway(x1, x2, y2);
         } else {
             generateHHallway(x1, x2, y2);
             generateVHallway(x1, y1, y2);
