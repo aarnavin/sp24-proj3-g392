@@ -17,7 +17,7 @@ public class World {
     private int MAX_WIDTH = 4;
     private int MIN_HEIGHT = 3;
     private int MAX_HEIGHT = 8;
-    private final Double MIN_AREA_PERCENT = 0.3;
+    private final Double MIN_AREA_PERCENT = 0.2;
     private final int WIDTH = 60;
     private final int W_LOWER_BOUND = 1;
     private final int HEIGHT = 40;
@@ -64,6 +64,21 @@ public class World {
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
     }
 
+    public int getRoomId(int x, int y) {
+        for (Room room : myRooms) {
+            int roomStartX = room.getStartX();
+            int roomStartY = room.getStartY();
+            int roomEndX = roomStartX + room.getWidth() - 1;
+            int roomEndY = roomStartY + room.getHeight() - 1;
+
+            if (x >= roomStartX && x <= roomEndX && y >= roomStartY && y <= roomEndY) {
+                return room.getId();
+            }
+        }
+        // If the coordinates don't belong to any room, return -1 or any other appropriate value
+        return -1;
+    }
+
     public void initialize() {
         // Initialize all tiles with a default tile
         for (int x = 0; x < WIDTH; x++) {
@@ -82,7 +97,7 @@ public class World {
 
         int roomId = myRooms.size();
 
-        Room thisRoom = new Room(roomId, startX, startY, width, height);
+        Room thisRoom = new Room(roomId, startX, startY, randomWidth, randomHeight);
 
         int topX = startX + randomWidth - 1;
         int topY = startY + randomHeight - 1;
@@ -133,13 +148,18 @@ public class World {
     }
 
     private void generateVHallway(int x, int startY, int endY) {
+        int startX = x;
         if (startY < endY) {
             for (int y = startY; y <= endY; y++) {
                 if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
                     world[x][y] = Tileset.FLOWER;
                 } else {
                     if (y != startY && world[x][y] == Tileset.FLOOR) {
-                        break; // Hallway already exists in this column, consider the hallway complete
+                        if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
+                            break;
+                        }
+                        // Ran into another room while trying to reach destination
+                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
                     }
                 }
             }
@@ -149,7 +169,11 @@ public class World {
                     world[x][y] = Tileset.FLOWER;
                 } else {
                     if (y != startY && world[x][y] == Tileset.FLOOR) {
-                        break; // Hallway already exists in this column, consider the hallway complete
+                        if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
+                            break;
+                        }
+                        // Ran into another room while trying to reach destination
+                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
                     }
                 }
             }
@@ -157,12 +181,17 @@ public class World {
     }
 
     private void generateHHallway(int startX, int endX, int y) {
+        int startY = y;
         if (startX < endX) {
             for (int x = startX; x <= endX; x++) {
                 if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
                     world[x][y] = Tileset.FLOWER;
                 } else if (world[x][y] == Tileset.FLOOR) {
-                    break; // Hallway already exists in this row, consider the hallway complete
+                    if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
+                        break;
+                    }
+                    // Ran into another room while trying to reach destination
+                    tracker.union(getRoomId(x, y), getRoomId(startX, startY));
                 }
             }
         } else {
@@ -170,7 +199,11 @@ public class World {
                 if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
                     world[x][y] = Tileset.FLOWER;
                 } else if (world[x][y] == Tileset.FLOOR) {
-                    break; // Hallway already exists in this row, consider the hallway complete
+                    if (getRoomId(x, y) == -1 || getRoomId(startX, startY) == -1) {
+                        break;
+                    }
+                    // Ran into another room while trying to reach destination
+                    tracker.union(getRoomId(x, y), getRoomId(startX, startY));
                 }
             }
         }
@@ -191,8 +224,6 @@ public class World {
             generateHHallway(x1, x2, y2);
             generateVHallway(x1, y1, y2);
         }
-
-        tracker.union(room1.getId(), room2.getId());
     }
 
     public void generateHallwaysHelper() {
@@ -200,15 +231,23 @@ public class World {
 
         int roomIndex1 = RANDOM.nextInt(numRooms);
         int roomIndex2 = RANDOM.nextInt(numRooms);
+
+        // Find the root indices of the rooms in the disjoint set
+        int rootIndex1 = tracker.find(roomIndex1);
+        int rootIndex2 = tracker.find(roomIndex2);
+
         while (roomIndex1 == roomIndex2) {
             // Ensure that roomIndex1 and roomIndex2 are different
             roomIndex2 = RANDOM.nextInt(numRooms);
         }
 
+
         // Connect the randomly chosen rooms with a hallway
         generateHallway(myRooms.get(roomIndex1), myRooms.get(roomIndex2));
 
+        tracker.union(roomIndex1, roomIndex2);
     }
+
 
     public void generateHallways() {
         while (tracker.count() > 1) {
