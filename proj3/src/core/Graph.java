@@ -1,13 +1,6 @@
 package core;
 
-<<<<<<< HEAD
-import edu.princeton.cs.algs4.WeightedQuickUnionUF;
-
 import java.util.ArrayList;
-=======
-import java.util.ArrayList;
-import java.util.List;
->>>>>>> 8e6462d88d17bc09c90e15584fe17466d70398a0
 import java.util.Random;
 
 public class Graph {
@@ -77,39 +70,4 @@ public class Graph {
         return height;
     }
 
-<<<<<<< HEAD
-    public ArrayList<ArrayList<Integer>> getComponents() {
-        ArrayList<ArrayList<Integer>> components = new ArrayList<>();
-        boolean[] visited = new boolean[width * height];
-        for (int i = 0; i < width * height; i++) {
-            if (!visited[i]) {
-                ArrayList<Integer> component = new ArrayList<>();
-                dfs(i, visited, component);
-                components.add(component);
-            }
-        }
-        return components;
-    }
-
-    private void dfs(int node, boolean[] visited, ArrayList<Integer> component) {
-        visited[node] = true;
-        component.add(node);
-        for (int neighbor : adjacencyList.get(node)) {
-            if (!visited[neighbor]) {
-                dfs(neighbor, visited, component);
-            }
-        }
-    }
-
-    public WeightedQuickUnionUF getUnionFind() {
-        WeightedQuickUnionUF unionFind = new WeightedQuickUnionUF(width * height);
-        for (ArrayList<Integer> component : getComponents()) {
-            for (int i = 1; i < component.size(); i++) {
-                unionFind.union(component.get(0), component.get(i));
-            }
-        }
-        return unionFind;
-    }
-=======
->>>>>>> 8e6462d88d17bc09c90e15584fe17466d70398a0
 }

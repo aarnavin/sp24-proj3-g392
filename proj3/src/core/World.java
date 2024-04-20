@@ -1,47 +1,94 @@
 package core;
 
+import java.util.Date; // Add this import statement
+import edu.princeton.cs.algs4.StdDraw;
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
 
 import java.awt.*;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Random;
 
-<<<<<<< HEAD
-import edu.princeton.cs.algs4.StdDraw;
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.Random;
-
-=======
->>>>>>> 8e6462d88d17bc09c90e15584fe17466d70398a0
 public class World {
-    private static final int WIDTH = 40;
-    private static final int HEIGHT = 40;
-    private static final long SEED = 2873;
-    private static final Random RANDOM = new Random(SEED);
-    private static final double MIN_AREA_PERCENT = 0.3;
-    private static final double MAX_AREA_PERCENT = 0.6;
-    private static final int MIN_ROOM_WIDTH = 2;
-    private static final int MAX_ROOM_WIDTH = 4;
-    private static final int MIN_ROOM_HEIGHT = 2;
-    private static final int MAX_ROOM_HEIGHT = 8;
 
-<<<<<<< HEAD
+    private int width;
+    private int height;
     private TETile[][] world;
-    private Graph graph;
+    private int MIN_WIDTH = 3;
+    private int MAX_WIDTH = 4;
+    private int MIN_HEIGHT = 3;
+    private int MAX_HEIGHT = 8;
+    private final Double MIN_AREA_PERCENT = 0.2;
+    private final int WIDTH = 60;
+    private final int W_LOWER_BOUND = 1;
+    private final int HEIGHT = 40;
+    private final int H_LOWER_BOUND = 1;
+    private final long SEED = 12321;
+    private Random RANDOM;
+    private ArrayList<Room> myRooms;
+    private WeightedQuickUnionUF tracker;
+    private TERenderer ter;
 
-    public World() {
+
+
+    public World(long seed) {
+        RANDOM = new Random(seed);
+
         world = new TETile[WIDTH][HEIGHT];
-        graph = new Graph(WIDTH, HEIGHT);
+        myRooms = new ArrayList<>();
         initialize();
         generateRooms();
+        tracker = new WeightedQuickUnionUF(myRooms.size());
         generateHallways();
+        replaceFlower();
+        addWalls();
+        draw();
     }
 
-    private void initialize() {
+    public TETile[][] getWorld() {
+        return world;
+    }
+
+    public int generateWidth() {
+        return RANDOM.nextInt(MAX_WIDTH - MIN_WIDTH + 1) + MIN_WIDTH; // Credit to ChatGPT for this logic
+    }
+
+    public int generateHeight() {
+        return RANDOM.nextInt(MAX_HEIGHT - MIN_HEIGHT + 1) + MIN_HEIGHT;
+    }
+    public int generateStartX() {
+        return RANDOM.nextInt(WIDTH - 4 - W_LOWER_BOUND) + W_LOWER_BOUND; // to fix falling rooms
+    }
+    public int generateStartY() {
+        return RANDOM.nextInt(HEIGHT - 8 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
+    }
+
+    public boolean isValid(int x, int y) {
+        // Implementation to check if the given position (x, y) is within the bounds of the world
+        return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
+    }
+
+    public int getRoomId(int x, int y) {
+        for (Room room : myRooms) {
+            int roomStartX = room.getStartX();
+            int roomStartY = room.getStartY();
+            int roomEndX = roomStartX + room.getWidth() - 1;
+            int roomEndY = roomStartY + room.getHeight() - 1;
+
+            if (x >= roomStartX && x <= roomEndX && y >= roomStartY && y <= roomEndY) {
+                return room.getId();
+            }
+        }
+        // If the coordinates don't belong to any room, return -1 or any other appropriate value
+        return -1;
+    }
+
+    public void initialize() {
+        // Initialize all tiles with a default tile
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
                 world[x][y] = Tileset.NOTHING;
@@ -49,46 +96,46 @@ public class World {
         }
     }
 
-    private int generateWidth() {
-        return RANDOM.nextInt(MAX_ROOM_WIDTH - MIN_ROOM_WIDTH + 1) + MIN_ROOM_WIDTH;
-    }
-
-    private int generateHeight() {
-        return RANDOM.nextInt(MAX_ROOM_HEIGHT - MIN_ROOM_HEIGHT + 1) + MIN_ROOM_HEIGHT;
-    }
-
-    private int generateStartX() {
-        return RANDOM.nextInt(WIDTH);
-    }
-
-    private int generateStartY() {
-        return RANDOM.nextInt(HEIGHT);
-    }
-
-    private boolean isValid(int x, int y) {
-        return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
-    }
-
-    private void generateRoom() {
-        int randomWidth = generateWidth();
+    public void generateRoom() {
+        // Generate random dimensions
+        int randomWidth =  generateWidth();
         int randomHeight = generateHeight();
         int startX = generateStartX();
         int startY = generateStartY();
 
-        for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
-            for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
-                if (isValid(x, y)) {
-                    world[x][y] = Tileset.FLOOR;
+        int roomId = myRooms.size();
+
+        Room thisRoom = new Room(roomId, startX, startY, randomWidth, randomHeight);
+
+        int topX = startX + randomWidth - 1;
+        int topY = startY + randomHeight - 1;
+
+        if (world[startX][startY] == Tileset.FLOOR || hasNeighbors(startX, startY)) {
+            generateRoom();
+        } else if (world[topX][topY] == Tileset.FLOOR || hasNeighbors(topX, topY)) {
+            generateRoom();
+        } else {
+            // Generate room structure based on the graph from a random point (startX, startY)
+            for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
+                for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
+                    if (isValid(x, y) && world[x][y] == Tileset.NOTHING) {
+                        world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
+                    }
                 }
             }
+            myRooms.add(thisRoom);
         }
     }
 
-    private void generateRooms() {
+    public void generateRooms() {
         double totalAreaPercent = 0.0;
 
+        // Generate rooms until the total area percentage meets the specified criteria
         while (totalAreaPercent < MIN_AREA_PERCENT) {
+            // Generate a new room
             generateRoom();
+
+            // Calculate the total area percentage
             totalAreaPercent = calculateTotalArea() / (double) (WIDTH * HEIGHT);
         }
     }
@@ -96,6 +143,7 @@ public class World {
     private int calculateTotalArea() {
         int totalArea = 0;
 
+        // Iterate through all tiles to count the number of floor tiles
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
                 if (world[x][y] == Tileset.FLOOR) {
@@ -107,39 +155,193 @@ public class World {
         return totalArea;
     }
 
-    private void generateHallways() {
-        // Generate horizontal hallways
-        for (int y = 1; y < HEIGHT - 1; y += 2) {
-            for (int x = 0; x < WIDTH - 1; x++) {
-                if (world[x][y] == Tileset.FLOOR && world[x + 1][y] == Tileset.FLOOR) {
-                    for (int i = x; i <= x + 1; i++) {
-                        world[i][y] = Tileset.FLOOR;
+    private void generateVHallway(int x, int startY, int endY, boolean horizontalFirst) {
+        int startX = x;
+        if (startY < endY) {
+            for (int y = startY; y <= endY; y++) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else {
+                    if (y != startY && world[x][y] == Tileset.FLOOR) {
+                        // Ran into another room while trying to reach destination
+                        if (horizontalFirst) {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, endY));
+                        } else {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                        }
                     }
                 }
             }
-        }
-
-        // Generate vertical hallways
-        for (int x = 1; x < WIDTH - 1; x += 2) {
-            for (int y = 0; y < HEIGHT - 1; y++) {
-                if (world[x][y] == Tileset.FLOOR && world[x][y + 1] == Tileset.FLOOR) {
-                    for (int i = y; i <= y + 1; i++) {
-                        world[x][i] = Tileset.FLOOR;
+        } else {
+            for (int y = startY; y >= endY; y--) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else {
+                    if (y != startY && world[x][y] == Tileset.FLOOR) {
+                        // Ran into another room while trying to reach destination
+                        if (horizontalFirst) {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, endY));
+                        } else {
+                            tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                        }
                     }
                 }
             }
         }
     }
 
+    private void generateHHallway(int startX, int endX, int y, boolean horizontalFirst) {
+        int startY = y;
+        if (startX < endX) {
+            for (int x = startX; x <= endX; x++) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else if (world[x][y] == Tileset.FLOOR) {
+                    if (horizontalFirst) {
+                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                    } else {
+                        tracker.union(getRoomId(x, y), getRoomId(endX, startY));
+                    }
+                }
+            }
+        } else {
+            for (int x = startX; x >= endX; x--) {
+                if (world[x][y] == Tileset.NOTHING || world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOWER;
+                } else if (world[x][y] == Tileset.FLOOR) {
+                    // Ran into another room while trying to reach destination
+                    if (horizontalFirst) {
+                        tracker.union(getRoomId(x, y), getRoomId(startX, startY));
+                    } else {
+                        tracker.union(getRoomId(x, y), getRoomId(endX, startY));
+                    }
+                }
+            }
+        }
+    }
+
+    public void generateHallway(Room room1, Room room2) {
+        int x1 = room1.getStartX(); // x-coordinate of node 1
+        int y1 = room1.getStartY(); // y-coordinate of node 1
+        int x2 = room2.getStartX(); // x-coordinate of node 2
+        int y2 = room2.getStartY(); // y-coordinate of node 2
+
+        // Randomly choose the first type of hallway
+        boolean horizontalFirst = RANDOM.nextDouble() < 0.5;
+        if (!horizontalFirst) {
+            generateVHallway(x1, y1, y2, horizontalFirst);
+            generateHHallway(x1, x2, y2, horizontalFirst);
+        } else {
+            generateHHallway(x1, x2, y1, horizontalFirst);
+            generateVHallway(x2, y1, y2, horizontalFirst);
+        }
+    }
+
+    public void generateHallwaysHelper() {
+        int numRooms = myRooms.size();
+
+        int roomIndex1 = RANDOM.nextInt(numRooms);
+        int roomIndex2 = RANDOM.nextInt(numRooms);
+
+        // Find the root indices of the rooms in the disjoint set
+        int rootIndex1 = tracker.find(roomIndex1);
+        int rootIndex2 = tracker.find(roomIndex2);
+
+        while (roomIndex1 == roomIndex2) {
+            // Ensure that roomIndex1 and roomIndex2 are different
+            roomIndex2 = RANDOM.nextInt(numRooms);
+        }
+
+
+        // Connect the randomly chosen rooms with a hallway
+        generateHallway(myRooms.get(roomIndex1), myRooms.get(roomIndex2));
+
+        tracker.union(roomIndex1, roomIndex2);
+    }
+
+
+    public void generateHallways() {
+        while (tracker.count() > 1) {
+            generateHallwaysHelper();
+        }
+    }
+
+    public void replaceFlower() {
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                if (world[x][y] == Tileset.FLOWER) {
+                    world[x][y] = Tileset.FLOOR;
+                }
+            }
+        }
+    }
+
+    // adds walls at the end
+    public void addWalls() {
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                // Check if the current tile is NOTHING
+                if (world[x][y] == Tileset.NOTHING) {
+                    // Check if the current tile has a neighboring tile that is FLOOR
+                    if (hasNeighbors(x, y)) {
+                        // Set the current tile to WALL
+                        world[x][y] = Tileset.WALL;
+                    }
+                }
+            }
+        }
+    }
+
+    // Helper method that checks for neighbors, ie FLOOR tiles
+    public boolean hasNeighbors(int x, int y) {
+        // @Source ChatGPT for the use of a nested array to check for offsets
+        int[][] offsets = {
+                {-1, 0}, {1, 0}, // Left and right
+                {0, -1}, {0, 1}, // Up and down
+                {-1, -1}, {-1, 1}, // Diagonals
+                {1, -1}, {1, 1}
+        };
+
+        // Check all adjacent tiles
+        for (int[] offset : offsets) {
+            int newX = x + offset[0];
+            int newY = y + offset[1];
+
+            // Check if the adjacent tile is within bounds
+            if (newX >= 0 && newX < WIDTH && newY >= 0 && newY < HEIGHT) {
+                // If any adjacent tile is not NOTHING, it has a neighbor
+                if (world[newX][newY] == Tileset.FLOOR) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     public void draw() {
         TERenderer ter = new TERenderer();
         ter.initialize(WIDTH, HEIGHT);
         ter.renderFrame(world); // Render the world
+        // Display HUD
+        displayHUD();
+
     }
 
-    public static void main(String[] args) {
-        World world = new World();
-        world.draw();
+    private void displayHUD() {
+        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+        Date date = new Date();
+
+        StdDraw.setPenColor(StdDraw.BLACK);
+        StdDraw.filledRectangle(WIDTH / 2.0, HEIGHT + 1.5, WIDTH / 2.0, 1.5);
+
+        StdDraw.setPenColor(Color.WHITE);
+        StdDraw.textLeft(1, HEIGHT + 1, dateFormat.format(date));
+
+        StdDraw.show();
     }
+
+    /**public static void main(String[] args) {
+     World world = new World();
+     world.draw();
+     }*/
 }

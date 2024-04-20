@@ -19,8 +19,24 @@ public class AutograderBuddy {
      */
     public static TETile[][] getWorldFromInput(String input) {
 
-        throw new RuntimeException("Please fill out AutograderBuddy!");
+        String seedString = "";
 
+        // Find the seed part of the input string
+        boolean foundSeed = false;
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (Character.isDigit(c)) {
+                seedString += c; // Append the numerical value of the character
+                foundSeed = true;
+            } else if (foundSeed) {
+                break;
+            }
+        }
+
+        long seed = Long.parseLong(seedString);
+        // Use the seed to generate the world
+        World world = new World(seed);
+        return world.getWorld(); // Return the generated world
     }
 
 
