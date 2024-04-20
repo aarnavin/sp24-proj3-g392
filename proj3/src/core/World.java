@@ -7,9 +7,12 @@ import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
 
+<<<<<<< HEAD
 import java.awt.*;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+=======
+>>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -31,8 +34,11 @@ public class World {
     private Random RANDOM;
     private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
+<<<<<<< HEAD
     private TERenderer ter;
 
+=======
+>>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
 
 
     public World(long seed) {
@@ -46,7 +52,10 @@ public class World {
         generateHallways();
         replaceFlower();
         addWalls();
+<<<<<<< HEAD
         draw();
+=======
+>>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
     }
 
     public TETile[][] getWorld() {
@@ -327,6 +336,7 @@ public class World {
 
     }
 
+<<<<<<< HEAD
     private void displayHUD() {
         DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
         Date date = new Date();
@@ -345,3 +355,10 @@ public class World {
      world.draw();
      }*/
 }
+=======
+    /**public static void main(String[] args) {
+        World world = new World();
+        world.draw();
+    }*/
+}
+>>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357

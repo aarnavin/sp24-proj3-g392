@@ -1,4 +1,9 @@
 import core.AutograderBuddy;
+<<<<<<< HEAD
+=======
+import core.Graph;
+import core.World;
+>>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
 import edu.princeton.cs.algs4.StdDraw;
 import org.junit.jupiter.api.Test;
 import tileengine.TERenderer;
@@ -18,7 +23,7 @@ public class WorldGenTests {
 
     @Test
     public void basicInteractivityTest() {
-        // TODO: write a test that uses an input like "n123swasdwasd"
+        World myworld = new World(69960558);
     }
 
     @Test
@@ -26,8 +31,4 @@ public class WorldGenTests {
         // TODO: write a test that calls getWorldFromInput twice, with "n123swasd:q" and with "lwasd"
     }
 
-    @Test
-    public void graphTest() {
-        Graph my = new Graph(10, 10);
-    }
 }

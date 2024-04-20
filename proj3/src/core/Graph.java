@@ -70,4 +70,8 @@ public class Graph {
         return height;
     }
 
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
