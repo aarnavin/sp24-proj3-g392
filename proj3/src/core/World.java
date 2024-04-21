@@ -1,5 +1,6 @@
 package core;
 
+import java.io.*;
 import java.util.Date; // Add this import statement
 import edu.princeton.cs.algs4.StdDraw;
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
@@ -7,12 +8,11 @@ import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
 
-<<<<<<< HEAD
+
 import java.awt.*;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-=======
->>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
+
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -34,11 +34,11 @@ public class World {
     private Random RANDOM;
     private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
-<<<<<<< HEAD
-    private TERenderer ter;
-
-=======
->>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
+    TERenderer ter = new TERenderer();
+    private double mouseX;
+    private double mouseY;
+    private int lives;
+    private int score;
 
 
     public World(long seed) {
@@ -52,10 +52,7 @@ public class World {
         generateHallways();
         replaceFlower();
         addWalls();
-<<<<<<< HEAD
-        draw();
-=======
->>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
+        displayHUD();
     }
 
     public TETile[][] getWorld() {
@@ -327,38 +324,78 @@ public class World {
         return false;
     }
 
-    public void draw() {
-        TERenderer ter = new TERenderer();
-        ter.initialize(WIDTH, HEIGHT);
-        ter.renderFrame(world); // Render the world
-        // Display HUD
-        displayHUD();
 
-    }
 
-<<<<<<< HEAD
     private void displayHUD() {
-        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-        Date date = new Date();
+        StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
+        int mX = (int) Math.floor(StdDraw.mouseX());
+        int mY = (int) Math.floor(StdDraw.mouseY());
 
-        StdDraw.setPenColor(StdDraw.BLACK);
-        StdDraw.filledRectangle(WIDTH / 2.0, HEIGHT + 1.5, WIDTH / 2.0, 1.5);
-
-        StdDraw.setPenColor(Color.WHITE);
-        StdDraw.textLeft(1, HEIGHT + 1, dateFormat.format(date));
-
-        StdDraw.show();
+        while (!StdDraw.hasNextKeyTyped()) {
+            if (ifMouseMoved(StdDraw.mouseX(), StdDraw.mouseY())) {
+                mX = (int) Math.floor(StdDraw.mouseX());
+                mY = (int) Math.floor(StdDraw.mouseY());
+            }
+            ter.renderFrame(world);
+            StdDraw.setPenColor(Color.green);
+            StdDraw.textLeft(1, HEIGHT - 1, "Right now you are pointing at: " + world[mX][mY].description()); // use description from TETile class
+            DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+            Date date = new Date();
+            StdDraw.textLeft(1, HEIGHT - 2, df.format(date));
+            StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
+            StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
+            StdDraw.show();
+        }
     }
 
-    /**public static void main(String[] args) {
-     World world = new World();
-     world.draw();
-     }*/
+    private boolean ifMouseMoved(double x, double y) {
+        if (x != mouseX || y != mouseY) {
+            mouseX = x;
+            mouseY = y;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static World loadWorld() {
+        File f = new File("./World.txt");
+        if (f.exists()) {
+            try {
+                FileInputStream fs = new FileInputStream(f);
+                ObjectInputStream os = new ObjectInputStream(fs);
+                return (World) os.readObject();
+            } catch (FileNotFoundException e) {
+                System.out.println("file not found");
+                System.exit(0);
+            } catch (IOException e) {
+                System.out.println(e);
+                System.exit(0);
+            } catch (ClassNotFoundException e) {
+                System.out.println("class not found");
+                System.exit(0);
+            }
+        }
+        /* In the case no World has been saved yet, we return a new one. */
+        return new World(567);
+    }
+
+    private static void saveWorld(World w) {
+        File f = new File("./World.txt");
+        try {
+            if (!f.exists()) {
+                f.createNewFile();
+            }
+            FileOutputStream fs = new FileOutputStream(f);
+            ObjectOutputStream os = new ObjectOutputStream(fs);
+            os.writeObject(w);
+        }  catch (FileNotFoundException e) {
+            System.out.println("file not found");
+            System.exit(0);
+        } catch (IOException e) {
+            System.out.println(e);
+            System.exit(0);
+        }
+    }
 }
-=======
-    /**public static void main(String[] args) {
-        World world = new World();
-        world.draw();
-    }*/
-}
->>>>>>> ff4e4a64a5745ca5e22498d485ce9bdc3eb4e357
+
