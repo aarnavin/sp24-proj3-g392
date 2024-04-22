@@ -393,9 +393,9 @@ public class World {
     public void runGame() {
         // Spawn an avatar
         spawnAvatar();
-        displayHUD();
 
         while (!isGameOver()) {
+            displayHUD();
             // Update the board based on user input
             updateBoard();
             renderBoard();
