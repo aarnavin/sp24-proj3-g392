@@ -34,7 +34,7 @@ public class World {
     public int avatarWidth;
     // avatar height
     public int avatarHeight;
-    // Checks for if the game is over.
+    // Checks for if the game is over
     private Movement movement;
     private boolean isGameOver;
     private final TERenderer ter = new TERenderer();
