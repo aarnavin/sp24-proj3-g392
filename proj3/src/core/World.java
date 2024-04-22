@@ -1,10 +1,17 @@
 package core;
 
+import java.io.*;
+import java.util.Date; // Add this import statement
 import edu.princeton.cs.algs4.StdDraw;
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
+
+
+import java.awt.*;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -31,6 +38,10 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private final TERenderer ter = new TERenderer();
+    private double mouseX;
+    private double mouseY;
+    private int lives;
+    private int score;
 
 
     public World(long seed) {
@@ -46,7 +57,6 @@ public class World {
         addWalls();
 
         movement = new Movement(WIDTH, HEIGHT, this);
-
         runGame();
     }
 
@@ -148,6 +158,7 @@ public class World {
                 // move up
             } else if (key == 'w') {
                 movement.tryMove(0, 1);
+                // trying to quit
             }
         }
     }
@@ -382,13 +393,87 @@ public class World {
     public void runGame() {
         // Spawn an avatar
         spawnAvatar();
+        displayHUD();
 
         while (!isGameOver()) {
             // Update the board based on user input
             updateBoard();
-
-            // Render the current state of the board
             renderBoard();
         }
     }
+
+
+
+    private void displayHUD() {
+        StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
+        int mX = (int) Math.floor(StdDraw.mouseX());
+        int mY = (int) Math.floor(StdDraw.mouseY());
+
+        while (!StdDraw.hasNextKeyTyped()) {
+            if (ifMouseMoved(StdDraw.mouseX(), StdDraw.mouseY())) {
+                mX = (int) Math.floor(StdDraw.mouseX());
+                mY = (int) Math.floor(StdDraw.mouseY());
+            }
+            ter.renderFrame(world);
+            StdDraw.setPenColor(Color.green);
+            StdDraw.textLeft(1, HEIGHT - 1, "Right now you are pointing at: " + world[mX][mY].description()); // use description from TETile class
+            DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+            Date date = new Date();
+            StdDraw.textLeft(1, HEIGHT - 2, df.format(date));
+            StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
+            StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
+            StdDraw.show();
+        }
+    }
+
+    private boolean ifMouseMoved(double x, double y) {
+        if (x != mouseX || y != mouseY) {
+            mouseX = x;
+            mouseY = y;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static World loadWorld() {
+        File f = new File("./World.txt");
+        if (f.exists()) {
+            try {
+                FileInputStream fs = new FileInputStream(f);
+                ObjectInputStream os = new ObjectInputStream(fs);
+                return (World) os.readObject();
+            } catch (FileNotFoundException e) {
+                System.out.println("file not found");
+                System.exit(0);
+            } catch (IOException e) {
+                System.out.println(e);
+                System.exit(0);
+            } catch (ClassNotFoundException e) {
+                System.out.println("class not found");
+                System.exit(0);
+            }
+        }
+        /* In the case no World has been saved yet, we return a new one. */
+        return new World(567);
+    }
+
+    private static void saveWorld(World w) {
+        File f = new File("./World.txt");
+        try {
+            if (!f.exists()) {
+                f.createNewFile();
+            }
+            FileOutputStream fs = new FileOutputStream(f);
+            ObjectOutputStream os = new ObjectOutputStream(fs);
+            os.writeObject(w);
+        }  catch (FileNotFoundException e) {
+            System.out.println("file not found");
+            System.exit(0);
+        } catch (IOException e) {
+            System.out.println(e);
+            System.exit(0);
+        }
+    }
 }
+
