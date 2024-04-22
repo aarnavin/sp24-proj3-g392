@@ -1,5 +1,6 @@
 package core;
 
+import edu.princeton.cs.algs4.StdDraw;
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 import tileengine.TERenderer;
 import tileengine.TETile;
@@ -9,23 +10,27 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class World {
-
-    private int width;
-    private int height;
     private TETile[][] world;
     private int MIN_WIDTH = 3;
     private int MAX_WIDTH = 4;
     private int MIN_HEIGHT = 3;
     private int MAX_HEIGHT = 8;
-    private final Double MIN_AREA_PERCENT = 0.2;
-    private final int WIDTH = 60;
+    private final Double MIN_AREA_PERCENT = 0.16;
+    public final int WIDTH = 60;
     private final int W_LOWER_BOUND = 1;
-    private final int HEIGHT = 40;
+    public final int HEIGHT = 40;
     private final int H_LOWER_BOUND = 1;
-    private final long SEED = 12321;
     private Random RANDOM;
     private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
+    // avatar width
+    public int avatarWidth;
+    // avatar height
+    public int avatarHeight;
+    // Checks for if the game is over.
+    private Movement movement;
+    private boolean isGameOver;
+    private final TERenderer ter = new TERenderer();
 
 
     public World(long seed) {
@@ -39,6 +44,10 @@ public class World {
         generateHallways();
         replaceFlower();
         addWalls();
+
+        movement = new Movement(WIDTH, HEIGHT, this);
+
+        runGame();
     }
 
     public TETile[][] getWorld() {
@@ -63,7 +72,10 @@ public class World {
         // Implementation to check if the given position (x, y) is within the bounds of the world
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
     }
-
+    // Checks if the game is over
+    private boolean isGameOver() {
+        return false;
+    }
     public int getRoomId(int x, int y) {
         for (Room room : myRooms) {
             int roomStartX = room.getStartX();
@@ -84,6 +96,58 @@ public class World {
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
                 world[x][y] = Tileset.NOTHING;
+            }
+        }
+    }
+
+    // Spawn an avatar and set its position to a random floor tile
+    private void spawnAvatar() {
+        int randomWidth = generateWidth();
+        int randomHeight = generateHeight();
+        if (world[randomWidth][randomHeight] != Tileset.FLOOR) {
+            findNearestFloorTileAndPlaceAvatar();
+        } else {
+            world[randomWidth][randomHeight] = Tileset.AVATAR;
+            avatarHeight = randomHeight;
+            avatarWidth = randomWidth;
+        }
+    }
+
+    // Method to find the nearest floor tile and place the avatar
+    // Credits to Chat GPT for the logic on how to avoid stack overflow error from recursion
+    private void findNearestFloorTileAndPlaceAvatar() {
+        for (int radius = 1; radius < Math.max(WIDTH, HEIGHT); radius++) {
+            for (int x = -radius; x <= radius; x++) {
+                for (int y = -radius; y <= radius; y++) {
+                    int targetX = WIDTH / 2 + x;
+                    int targetY = HEIGHT / 2 + y;
+
+                    if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
+                        world[targetX][targetY] = Tileset.AVATAR;
+                        avatarHeight = targetX;
+                        avatarWidth = targetY;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private void updateBoard() {
+        if (StdDraw.hasNextKeyTyped()) {
+            char key = StdDraw.nextKeyTyped();
+            // move left
+            if (key == 'a') {
+                movement.tryMove(-1, 0);
+                // move down
+            } else if (key == 's') {
+                movement.tryMove(0, -1);
+                // move right
+            } else if (key == 'd') {
+                movement.tryMove(1, 0);
+                // move up
+            } else if (key == 'w') {
+                movement.tryMove(0, 1);
             }
         }
     }
@@ -310,14 +374,21 @@ public class World {
         return false;
     }
 
-    public void draw() {
-        TERenderer ter = new TERenderer();
-        ter.initialize(WIDTH, HEIGHT);
-        ter.renderFrame(world); // Render the world
+    private void renderBoard() {
+        ter.drawTiles(world);
+        StdDraw.show();
     }
 
-    /**public static void main(String[] args) {
-        World world = new World();
-        world.draw();
-    }*/
+    public void runGame() {
+        // Spawn an avatar
+        spawnAvatar();
+
+        while (!isGameOver()) {
+            // Update the board based on user input
+            updateBoard();
+
+            // Render the current state of the board
+            renderBoard();
+        }
+    }
 }
