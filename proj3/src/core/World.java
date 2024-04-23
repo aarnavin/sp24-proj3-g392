@@ -18,6 +18,9 @@ import java.util.Random;
 
 public class World {
     private TETile[][] world;
+    private Mission mission;
+    private TETile[][] missionStart;
+    private TETile[][] missionEnd;
     private int MIN_WIDTH = 3;
     private int MAX_WIDTH = 4;
     private int MIN_HEIGHT = 3;
@@ -27,17 +30,15 @@ public class World {
     private final int W_LOWER_BOUND = 1;
     public final int HEIGHT = 40;
     private final int H_LOWER_BOUND = 1;
+    private static final int MENUW = 40;
+    private static final int MENUH = 60;
     private Random RANDOM;
     private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
     // avatar width
     public int avatarWidth;
-    // curr avatar width
-    public int currAvatarWidth;
     // avatar height
     public int avatarHeight;
-    // curr avatar height
-    public int currAvatarHeight;
     // mission width
     public int missionWidth;
     // mission height
@@ -46,6 +47,7 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
+    private long SEED;
     private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
@@ -54,6 +56,7 @@ public class World {
 
 
     public World(long seed) {
+        SEED = seed;
         RANDOM = new Random(seed);
 
         world = new TETile[WIDTH][HEIGHT];
@@ -130,9 +133,7 @@ public class World {
         } else {
             world[randomWidth][randomHeight] = Tileset.AVATAR;
             avatarHeight = randomHeight;
-            currAvatarHeight = randomHeight;
             avatarWidth = randomWidth;
-            currAvatarWidth = randomWidth;
         }
     }
 
@@ -148,9 +149,7 @@ public class World {
                     if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
                         world[targetX][targetY] = Tileset.AVATAR;
                         avatarHeight = targetX;
-                        currAvatarHeight = targetX;
                         avatarWidth = targetY;
-                        currAvatarWidth = targetY;
                         return;
                     }
                 }
@@ -173,10 +172,6 @@ public class World {
 
     // Check for mission
     private void checkMission() {
-        System.out.println(avatarWidth);
-        System.out.println(avatarHeight);
-        System.out.println(missionWidth);
-        System.out.println(missionHeight);
         if (hasMission(avatarWidth, avatarHeight)) {
             hasMission = true;
         }
@@ -480,6 +475,7 @@ public class World {
             displayHUD();
             checkMission();
             if (hasMission) {
+                startMission();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
             }
             // Update the board based on user input
@@ -487,6 +483,50 @@ public class World {
             renderBoard();
         }
     }
+
+    public void clearScreen() {
+        // Fill the missionStart array with empty tiles
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                world[x][y] = Tileset.NOTHING;
+            }
+        }
+    }
+
+    public void displayStartMission() {
+        // Clear the screen
+        clearScreen();
+
+        Font title = new Font("Monaco", Font.BOLD, 25);
+        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+        StdDraw.setFont(title);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+        StdDraw.setFont(mainMenu);
+        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
+        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
+        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
+
+        // Render the updated screen
+        ter.renderFrame(world);
+    }
+
+    private void startMission() {
+        ter.drawTiles(world);
+        displayStartMission();
+        StdDraw.show();
+    }
+    private void goToNextInterface() {
+        // Create a new World object with a seed for randomness
+        World emptyRoomInterface = new World(System.currentTimeMillis());
+
+        // Generate one empty room
+        generateRoom();
+
+        // Add walls to the empty room
+        emptyRoomInterface.addWalls();
+    }
+
 
 
 
