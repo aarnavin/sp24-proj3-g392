@@ -72,7 +72,7 @@ public class World {
         generateMission();
 
         movement = new Movement(WIDTH, HEIGHT, this);
-        showMenu();
+        playWithKeyboard();
         runGame();
     }
 
