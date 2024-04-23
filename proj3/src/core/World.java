@@ -32,11 +32,20 @@ public class World {
     private WeightedQuickUnionUF tracker;
     // avatar width
     public int avatarWidth;
+    // curr avatar width
+    public int currAvatarWidth;
     // avatar height
     public int avatarHeight;
+    // curr avatar height
+    public int currAvatarHeight;
+    // mission width
+    public int missionWidth;
+    // mission height
+    public int missionHeight;
     // Checks for if the game is over
     private Movement movement;
     private boolean isGameOver;
+    private boolean hasMission;
     private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
@@ -55,6 +64,8 @@ public class World {
         generateHallways();
         replaceFlower();
         addWalls();
+
+        generateMission();
 
         movement = new Movement(WIDTH, HEIGHT, this);
         runGame();
@@ -119,7 +130,9 @@ public class World {
         } else {
             world[randomWidth][randomHeight] = Tileset.AVATAR;
             avatarHeight = randomHeight;
+            currAvatarHeight = randomHeight;
             avatarWidth = randomWidth;
+            currAvatarWidth = randomWidth;
         }
     }
 
@@ -135,7 +148,9 @@ public class World {
                     if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
                         world[targetX][targetY] = Tileset.AVATAR;
                         avatarHeight = targetX;
+                        currAvatarHeight = targetX;
                         avatarWidth = targetY;
+                        currAvatarWidth = targetY;
                         return;
                     }
                 }
@@ -143,6 +158,47 @@ public class World {
         }
     }
 
+    // Spawn an avatar and set its position to a random floor tile
+    private void generateMission() {
+        int randomWidth = generateWidth();
+        int randomHeight = generateHeight();
+        if (world[randomWidth][randomHeight] != Tileset.FLOOR) {
+            findNearestFloorTileAndPlaceMission();
+        } else {
+            world[randomWidth][randomHeight] = Tileset.LOCKED_DOOR;
+            missionHeight = randomHeight;
+            missionWidth = randomWidth;
+        }
+    }
+
+    // Check for mission
+    private void checkMission() {
+        System.out.println(avatarWidth);
+        System.out.println(avatarHeight);
+        System.out.println(missionWidth);
+        System.out.println(missionHeight);
+        if (hasMission(avatarWidth, avatarHeight)) {
+            hasMission = true;
+        }
+    }
+
+    private void findNearestFloorTileAndPlaceMission() {
+        for (int radius = 1; radius < Math.max(WIDTH, HEIGHT); radius++) {
+            for (int x = -radius; x <= radius; x++) {
+                for (int y = -radius; y <= radius; y++) {
+                    int targetX = WIDTH / 2 + x;
+                    int targetY = HEIGHT / 2 + y;
+
+                    if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
+                        world[targetX][targetY] = Tileset.LOCKED_DOOR;
+                        missionHeight = targetY;
+                        missionWidth = targetX;
+                        return;
+                    }
+                }
+            }
+        }
+    }
     private void updateBoard() {
         if (StdDraw.hasNextKeyTyped()) {
             char key = StdDraw.nextKeyTyped();
@@ -385,6 +441,32 @@ public class World {
         return false;
     }
 
+    // Check for mission
+    public boolean hasMission(int x, int y) {
+        // @Source ChatGPT for the use of a nested array to check for offsets
+        int[][] offsets = {
+                {-1, 0}, {1, 0}, // Left and right
+                {0, -1}, {0, 1}, // Up and down
+                {-1, -1}, {-1, 1}, // Diagonals
+                {1, -1}, {1, 1}
+        };
+
+        // Check all adjacent tiles
+        for (int[] offset : offsets) {
+            int newX = x + offset[0];
+            int newY = y + offset[1];
+
+            // Check if the adjacent tile is within bounds
+            if (newX >= 0 && newX < WIDTH && newY >= 0 && newY < HEIGHT) {
+                // If any adjacent tile is not NOTHING, it has a neighbor
+                if (world[newX][newY] == Tileset.LOCKED_DOOR) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void renderBoard() {
         ter.drawTiles(world);
         StdDraw.show();
@@ -396,6 +478,10 @@ public class World {
 
         while (!isGameOver()) {
             displayHUD();
+            checkMission();
+            if (hasMission) {
+                world[missionWidth][missionHeight] = Tileset.FLOOR;
+            }
             // Update the board based on user input
             updateBoard();
             renderBoard();
