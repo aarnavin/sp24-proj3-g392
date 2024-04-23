@@ -32,16 +32,29 @@ public class World {
     private WeightedQuickUnionUF tracker;
     // avatar width
     public int avatarWidth;
+    // curr avatar width
+    public int currAvatarWidth;
     // avatar height
     public int avatarHeight;
+    // curr avatar height
+    public int currAvatarHeight;
+    // mission width
+    public int missionWidth;
+    // mission height
+    public int missionHeight;
     // Checks for if the game is over
     private Movement movement;
     private boolean isGameOver;
+    private boolean hasMission;
     private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
     private int lives;
     private int score;
+    private static final int MENUW = 40;
+    private static final int MENUH = 60;
+    private String s;
+    private static long SEED;
 
 
     public World(long seed) {
@@ -55,6 +68,8 @@ public class World {
         generateHallways();
         replaceFlower();
         addWalls();
+
+        generateMission();
 
         movement = new Movement(WIDTH, HEIGHT, this);
         runGame();
@@ -119,7 +134,9 @@ public class World {
         } else {
             world[randomWidth][randomHeight] = Tileset.AVATAR;
             avatarHeight = randomHeight;
+            currAvatarHeight = randomHeight;
             avatarWidth = randomWidth;
+            currAvatarWidth = randomWidth;
         }
     }
 
@@ -135,7 +152,9 @@ public class World {
                     if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
                         world[targetX][targetY] = Tileset.AVATAR;
                         avatarHeight = targetX;
+                        currAvatarHeight = targetX;
                         avatarWidth = targetY;
+                        currAvatarWidth = targetY;
                         return;
                     }
                 }
@@ -143,6 +162,47 @@ public class World {
         }
     }
 
+    // Spawn an avatar and set its position to a random floor tile
+    private void generateMission() {
+        int randomWidth = generateWidth();
+        int randomHeight = generateHeight();
+        if (world[randomWidth][randomHeight] != Tileset.FLOOR) {
+            findNearestFloorTileAndPlaceMission();
+        } else {
+            world[randomWidth][randomHeight] = Tileset.LOCKED_DOOR;
+            missionHeight = randomHeight;
+            missionWidth = randomWidth;
+        }
+    }
+
+    // Check for mission
+    private void checkMission() {
+        System.out.println(avatarWidth);
+        System.out.println(avatarHeight);
+        System.out.println(missionWidth);
+        System.out.println(missionHeight);
+        if (hasMission(avatarWidth, avatarHeight)) {
+            hasMission = true;
+        }
+    }
+
+    private void findNearestFloorTileAndPlaceMission() {
+        for (int radius = 1; radius < Math.max(WIDTH, HEIGHT); radius++) {
+            for (int x = -radius; x <= radius; x++) {
+                for (int y = -radius; y <= radius; y++) {
+                    int targetX = WIDTH / 2 + x;
+                    int targetY = HEIGHT / 2 + y;
+
+                    if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
+                        world[targetX][targetY] = Tileset.LOCKED_DOOR;
+                        missionHeight = targetY;
+                        missionWidth = targetX;
+                        return;
+                    }
+                }
+            }
+        }
+    }
     private void updateBoard() {
         if (StdDraw.hasNextKeyTyped()) {
             char key = StdDraw.nextKeyTyped();
@@ -385,6 +445,32 @@ public class World {
         return false;
     }
 
+    // Check for mission
+    public boolean hasMission(int x, int y) {
+        // @Source ChatGPT for the use of a nested array to check for offsets
+        int[][] offsets = {
+                {-1, 0}, {1, 0}, // Left and right
+                {0, -1}, {0, 1}, // Up and down
+                {-1, -1}, {-1, 1}, // Diagonals
+                {1, -1}, {1, 1}
+        };
+
+        // Check all adjacent tiles
+        for (int[] offset : offsets) {
+            int newX = x + offset[0];
+            int newY = y + offset[1];
+
+            // Check if the adjacent tile is within bounds
+            if (newX >= 0 && newX < WIDTH && newY >= 0 && newY < HEIGHT) {
+                // If any adjacent tile is not NOTHING, it has a neighbor
+                if (world[newX][newY] == Tileset.LOCKED_DOOR) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void renderBoard() {
         ter.drawTiles(world);
         StdDraw.show();
@@ -393,9 +479,14 @@ public class World {
     public void runGame() {
         // Spawn an avatar
         spawnAvatar();
-        displayHUD();
 
         while (!isGameOver()) {
+            showMenu();
+            displayHUD();
+            checkMission();
+            if (hasMission) {
+                world[missionWidth][missionHeight] = Tileset.FLOOR;
+            }
             // Update the board based on user input
             updateBoard();
             renderBoard();
@@ -433,6 +524,121 @@ public class World {
             return true;
         } else {
             return false;
+        }
+    }
+
+    private void showMenu() {
+        Font title = new Font("Monaco", Font.BOLD, 25);
+        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+        StdDraw.setFont(title);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+        StdDraw.setFont(mainMenu);
+        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
+        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
+        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
+    }
+
+    private void showBlank() {
+        isGameOver = false; //initialize the settings
+
+        StdDraw.clear();
+        StdDraw.enableDoubleBuffering();
+        StdDraw.setCanvasSize(MENUW * 16, MENUH * 16);
+        Font font = new Font("Monaco", Font.BOLD, 100);
+        StdDraw.setFont(font);
+        StdDraw.setXscale(0, MENUW);
+        StdDraw.setYscale(0, MENUH);
+        StdDraw.clear(Color.BLACK);
+    }
+
+    private long getStringtoNum(String str) {
+        str = str.trim();
+        String str2 = "";
+        if (!"".equals(str)) {
+            for (int i = 0; i < str.length(); i++) {
+                if (str.charAt(i) >= 48 && str.charAt(i) <= 57) {
+                    str2 = str2 + str.charAt(i);
+                }
+            }
+        }
+        return Long.parseLong(str2);
+    }
+
+    public void playWithKeyboard() {
+        showBlank();
+        showMenu();
+        StdDraw.text(MENUW / 2, MENUH / 4, "Press your choice please: ");
+        StdDraw.show();
+        lives = 5;
+        StdDraw.enableDoubleBuffering();
+        while (true) {
+            s = "";
+            if (!StdDraw.hasNextKeyTyped()) {
+                continue;
+            }
+            char key = StdDraw.nextKeyTyped();
+            s += key;
+            StdDraw.enableDoubleBuffering();
+            StdDraw.clear(Color.BLACK);
+            showMenu();
+            StdDraw.text(MENUW / 2, MENUH / 4, "Press your choice please: " + s);
+            StdDraw.show();
+            switch (key) {
+                case ('n'):
+                case ('N'): {
+                    String sd = "";
+                    String trueSeed = "";
+                    char c = 'l';
+                    StdDraw.clear(Color.BLACK);
+                    showMenu();
+                    StdDraw.text(MENUW / 2, MENUH / 4,
+                            "Now please input a seed, then press 's' to start the game.");
+                    StdDraw.show();
+                    do {
+                        if (!StdDraw.hasNextKeyTyped()) {
+                            continue;
+                        }
+                        c = StdDraw.nextKeyTyped();
+                        if (c >= 48 && c <= 57) {
+                            trueSeed += String.valueOf(c);
+                        }
+                        sd += String.valueOf(c);
+                        if (c != 's') {
+                            StdDraw.clear(Color.BLACK);
+                            showMenu();
+                            StdDraw.text(MENUW / 2, MENUH / 4, "Your seed is: " + sd);
+                            StdDraw.show();
+                        }
+                    } while (c != 's');
+
+                    SEED = getStringtoNum(trueSeed);
+                    StdDraw.pause(500);
+                    System.out.println("## Game final SEED: " + SEED);
+
+                    World w = new World(SEED);
+                    ter.initialize(WIDTH, HEIGHT);
+                    ter.renderFrame(world);
+                    runGame();
+                    break;
+                }
+                case ('l'):
+                case ('L'): {
+                    World c = loadWorld();
+                    ter.initialize(80, 30);
+                    ter.renderFrame(world);
+                    isGameOver = false;
+                    runGame();
+                    break;
+                }
+                case ('q'):
+                case ('Q'): {
+                    isGameOver = true;
+                    System.exit(0);
+                    break;
+                }
+                default:
+            }
         }
     }
 
@@ -476,4 +682,3 @@ public class World {
         }
     }
 }
-
