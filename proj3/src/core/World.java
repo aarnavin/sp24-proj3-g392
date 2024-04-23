@@ -72,6 +72,7 @@ public class World {
         generateMission();
 
         movement = new Movement(WIDTH, HEIGHT, this);
+        showMenu();
         runGame();
     }
 
@@ -481,7 +482,6 @@ public class World {
         spawnAvatar();
 
         while (!isGameOver()) {
-            showMenu();
             displayHUD();
             checkMission();
             if (hasMission) {
