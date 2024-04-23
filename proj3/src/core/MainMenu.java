@@ -1,8 +1,10 @@
 package core;
 
 import edu.princeton.cs.algs4.StdDraw;
+import tileengine.TERenderer;
 
 import java.awt.*;
+import java.io.*;
 
 public class MainMenu {
     private long SEED;
@@ -10,7 +12,7 @@ public class MainMenu {
     private static final int MENUH = 40;
     private String s;
     private boolean isGameOver;
-
+    private final TERenderer ter = new TERenderer();
 
     private void showMenu() {
         Font title = new Font("Monaco", Font.BOLD, 25);
@@ -109,16 +111,56 @@ public class MainMenu {
 //                    ter.renderFrame(world);
 //                    isGameOver = false;
 //                    World.runGame();
-////                    break;
-//                }
-//                case ('q'):
-//                case ('Q'): {
-//                    isGameOver = true;
-//                    System.exit(0);
 //                    break;
 //                }
+                case ('q'):
+                case ('Q'): {
+                    isGameOver = true;
+                    System.exit(0);
+                    break;
+                }
                 default:
             }
+        }
+    }
+
+    public World loadWorld() {
+        File f = new File("./World.txt");
+        if (f.exists()) {
+            try {
+                FileInputStream fs = new FileInputStream(f);
+                ObjectInputStream os = new ObjectInputStream(fs);
+                return (World) os.readObject();
+            } catch (FileNotFoundException e) {
+                System.out.println("file not found");
+                System.exit(0);
+            } catch (IOException e) {
+                System.out.println(e);
+                System.exit(0);
+            } catch (ClassNotFoundException e) {
+                System.out.println("class not found");
+                System.exit(0);
+            }
+        }
+        /* In the case no World has been saved yet, we return a new one. */
+        return new World(567);
+    }
+
+    private static void saveWorld(World w) {
+        File f = new File("./World.txt");
+        try {
+            if (!f.exists()) {
+                f.createNewFile();
+            }
+            FileOutputStream fs = new FileOutputStream(f);
+            ObjectOutputStream os = new ObjectOutputStream(fs);
+            os.writeObject(w);
+        }  catch (FileNotFoundException e) {
+            System.out.println("file not found");
+            System.exit(0);
+        } catch (IOException e) {
+            System.out.println(e);
+            System.exit(0);
         }
     }
 }
