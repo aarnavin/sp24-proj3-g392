@@ -38,11 +38,11 @@ public class World {
     // Checks for if the game is over
     private Movement movement;
     private boolean isGameOver;
-    public static boolean hasMission;
+    private boolean hasMission;
     private final TERenderer ter = new TERenderer();
     public static long SEED;
     private int lives = 5;
-    public static int score;
+    public static int score = 0;
     private String s;
 
 
@@ -483,6 +483,7 @@ public class World {
         spawnAvatar();
 
         while (!isGameOver()) {
+            displayHUD();
             checkMission();
             if (hasMission) {
                 drawFrame("Drink all the water! Good Luck!");
@@ -495,6 +496,7 @@ public class World {
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
                 score = score + 100;
                 hasMission = false;
+                score++;
             }
             // Update the board based on user input
             updateBoard();
@@ -538,7 +540,7 @@ public class World {
                 prevY = currentY;
             }
             ter.drawTiles(world); //use drawTiles instead of renderFrame to prevent flickering
-            StdDraw.setPenColor(Color.green);
+            StdDraw.setPenColor(Color.pink);
             StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int) currentX][(int) currentY].description()); // use description from TETile class
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
