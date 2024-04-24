@@ -47,16 +47,12 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
-<<<<<<< HEAD
     private long SEED;
     private final TERenderer ter = new TERenderer();
-
-=======
     public static long SEED;
     private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
     private int lives = 5;
     private int score;
     private String s;
@@ -484,18 +480,11 @@ public class World {
 
         while (!isGameOver()) {
             checkMission();
-<<<<<<< HEAD
-//            if (hasMission) {
-//                startMission();
-//                world[missionWidth][missionHeight] = Tileset.FLOOR;
-//            }
-=======
             if (hasMission) {
                 startMission();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
                 hasMission = false;
             }
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
             // Update the board based on user input
             updateBoard();
             renderBoard();
@@ -503,7 +492,6 @@ public class World {
     }
 
     public void clearScreen() {
-<<<<<<< HEAD
         // Fill the missionStart array with empty tiles
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
@@ -579,10 +567,6 @@ public class World {
     }
 
 
-
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
-
-
     private void displayHUD() {
         StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
         double prevX = Math.floor(StdDraw.mouseX());
@@ -602,17 +586,12 @@ public class World {
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();
-
-<<<<<<< HEAD
             if (StdDraw.hasNextKeyTyped()) {
                 exitLoop = true;
             }
         }
     }
 
-
-
-=======
     private boolean ifMouseMoved(double x, double y) {
         if (x != mouseX || y != mouseY) {
             mouseX = x;
@@ -640,5 +619,4 @@ public class World {
             System.exit(0);
         }
     }
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
 }
