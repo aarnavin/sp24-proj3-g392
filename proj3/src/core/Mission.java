@@ -54,6 +54,22 @@ public class Mission {
         return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
     }
 
+    public int generateWidth() {
+        return RANDOM.nextInt(maxWidth - minWidth + 1) + minWidth;
+    }
+
+    public int generateHeight() {
+        return RANDOM.nextInt(maxHeight - minHeight + 1) + minHeight;
+    }
+
+    public void generateCoins() {
+        for (int coinCount = 0; coinCount <= 10; coinCount++) {
+            int randomWidth = generateWidth();
+            int randomHeight = generateHeight();
+            mission[randomWidth][randomHeight] = Tileset.WATER;
+        }
+    }
+
     private void spawnAvatar() {
         avatarWidth = generateWidth();
         avatarHeight = generateHeight();
@@ -147,30 +163,9 @@ public class Mission {
         }
     }
 
-    public int generateWidth() {
-        return RANDOM.nextInt(maxWidth - minWidth + 1) + minWidth;
-    }
-
-    public int generateHeight() {
-        return RANDOM.nextInt(maxHeight - minHeight + 1) + minHeight;
-    }
-
-    public void generateCoins() {
-        for (int coinCount = 0; coinCount <= 10; coinCount++) {
-            int randomWidth = generateWidth();
-            int randomHeight = generateHeight();
-            mission[randomWidth][randomHeight] = Tileset.FLOWER;
-        }
-    }
-
     public void draw() {
         ter.initialize(WIDTH, HEIGHT);
         ter.renderFrame(mission); // Render the world
-    }
-
-    public static void main(String[] args) {
-        Mission my = new Mission();
-        my.draw();
     }
 
     private void renderBoard() {
