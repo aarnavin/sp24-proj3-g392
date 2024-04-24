@@ -4,9 +4,6 @@ import edu.princeton.cs.algs4.StdDraw;
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class Mission {
@@ -26,12 +23,10 @@ public class Mission {
     public long seed;
     public Random RANDOM;
     TERenderer ter = new TERenderer();
-    private int score;
     public static int waterLeft = 2;
 
     public Mission() {
         seed = World.SEED;
-        score = World.score;
         RANDOM = new Random(seed);
         mission = new TETile[WIDTH][HEIGHT];
         initialize();
@@ -148,45 +143,6 @@ public class Mission {
         }
         return false;
     }
-
-//    public void drinkWater() {
-//        ArrayList<Integer> waterCoord= hasWater(avatarWidth, avatarHeight);
-//        if (!waterCoord.isEmpty()) {
-//            int waterX = waterCoord.get(0);
-//            int waterY = waterCoord.get(1);
-//            avatarWidth = waterX;
-//            avatarHeight = waterY;
-//            waterCollected++;
-//            score = score + 10;
-//        }
-//    }
-//    public ArrayList<Integer> hasWater(int x, int y) {
-//        ArrayList<Integer> coordinates = new ArrayList<>();
-//        // @Source ChatGPT for the use of a nested array to check for offsets
-//        int[][] offsets = {
-//                {-1, 0}, {1, 0}, // Left and right
-//                {0, -1}, {0, 1}, // Up and down
-//                {-1, -1}, {-1, 1}, // Diagonals
-//                {1, -1}, {1, 1}
-//        };
-//
-//        // Check all adjacent tiles
-//        for (int[] offset : offsets) {
-//            int newX = x + offset[0];
-//            int newY = y + offset[1];
-//
-//            // Check if the adjacent tile is within bounds
-//            if (newX >= 0 && newX < WIDTH && newY >= 0 && newY < HEIGHT) {
-//                // If any adjacent tile is not NOTHING, it has a neighbor
-//                if (mission[newX][newY] == Tileset.WATER) {
-//                    coordinates.add(newX);
-//                    coordinates.add(newY);
-//                    return coordinates;
-//                }
-//            }
-//        }
-//        return coordinates;
-//    }
 
     private void updateBoard() {
         if (StdDraw.hasNextKeyTyped()) {

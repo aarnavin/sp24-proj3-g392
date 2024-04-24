@@ -7,20 +7,12 @@ import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
-
-
 import java.awt.*;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-
 import java.util.ArrayList;
 import java.util.Random;
 
 public class World {
     private TETile[][] world;
-    private Mission mission;
-    private TETile[][] missionStart;
-    private TETile[][] missionEnd;
     private int MIN_WIDTH = 3;
     private int MAX_WIDTH = 4;
     private int MIN_HEIGHT = 3;
@@ -49,8 +41,6 @@ public class World {
     public static boolean hasMission;
     private final TERenderer ter = new TERenderer();
     public static long SEED;
-    private double mouseX;
-    private double mouseY;
     private int lives = 5;
     public static int score;
     private String s;
@@ -495,8 +485,15 @@ public class World {
         while (!isGameOver()) {
             checkMission();
             if (hasMission) {
+                drawFrame("Drink all the water! Good Luck!");
+                StdDraw.pause(5000);
+                ter.resetFont();
                 startMission();
+                drawFrame("Congrats! Now you are hydrated!");
+                StdDraw.pause(5000);
+                ter.resetFont();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
+                score = score + 100;
                 hasMission = false;
             }
             // Update the board based on user input
@@ -505,70 +502,23 @@ public class World {
         }
     }
 
-    public void clearScreen() {
-        // Fill the missionStart array with empty tiles
-        for (int x = 0; x < WIDTH; x++) {
-            for (int y = 0; y < HEIGHT; y++) {
-                world[x][y] = Tileset.NOTHING;
-            }
-        }
+    // Credits to Chat GPT for this method
+    public void drawFrame(String str) {
+        int midWidth = WIDTH / 2;
+        int midHeight = HEIGHT / 2;
+        StdDraw.clear();
+        StdDraw.clear(Color.black);
+        // Draw the actual text
+        Font bigFont = new Font("Monaco", Font.BOLD, 30);
+        StdDraw.setFont(bigFont);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(midWidth, midHeight, str);
+        StdDraw.show();
     }
-
-//    public void displayStartMission() {
-//        // Clear the screen
-//        clearScreen();
-//
-//        Font title = new Font("Monaco", Font.BOLD, 25);
-//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
-//        StdDraw.setFont(title);
-//        StdDraw.setPenColor(Color.white);
-//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-//        StdDraw.setFont(mainMenu);
-//        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
-//        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
-//        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
-//
-//        // Render the updated screen
-//        ter.renderFrame(world);
-//    }
-//
-//    private void startMission() {
-//        ter.drawTiles(world);
-//        displayStartMission();
-//        StdDraw.show();
-//    }
-    private void goToNextInterface() {
-        // Create a new World object with a seed for randomness
-        World emptyRoomInterface = new World(System.currentTimeMillis());
-
-        // Generate one empty room
-        generateRoom();
-
-        // Add walls to the empty room
-        emptyRoomInterface.addWalls();
-    }
-
-//    public void displayStartMission() {
-//        // Save current world
-//        saveWorld(this);
-//
-//        // Clear the screen
-//        clearScreen();
-//
-//        Font title = new Font("Monaco", Font.BOLD, 25);
-//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
-//        StdDraw.setFont(title);
-//        StdDraw.setPenColor(Color.white);
-//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-//    }
 
     private void startMission() {
-        // Display a message indicating the start of the mission
-        System.out.println("Mission started!");
-
-        // For example, you might want to create an instance of the Mission class
+        // Create an instance of the Mission class
         Mission mission = new Mission();
-
         // Draw the mission environment
         mission.draw();
     }
