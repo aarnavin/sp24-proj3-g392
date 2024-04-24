@@ -607,7 +607,6 @@ public class World {
 
 
     private void displayHUD() {
-        StdDraw.enableDoubleBuffering();
         double prevX = Math.floor(StdDraw.mouseX());
         double prevY = Math.floor(StdDraw.mouseY());
         boolean exitLoop = false;
@@ -631,7 +630,6 @@ public class World {
     }
 
     private void displayHUD(TETile[][] tiles) {
-        StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
         double prevX = Math.floor(StdDraw.mouseX());
         double prevY = Math.floor(StdDraw.mouseY());
         boolean exitLoop = false;
