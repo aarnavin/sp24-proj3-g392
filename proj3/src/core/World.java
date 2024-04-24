@@ -46,15 +46,13 @@ public class World {
     // Checks for if the game is over
     private Movement movement;
     private boolean isGameOver;
-    private boolean hasMission;
-    private long SEED;
+    public static boolean hasMission;
     private final TERenderer ter = new TERenderer();
     public static long SEED;
-    private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
     private int lives = 5;
-    private int score;
+    public static int score;
     private String s;
 
 
@@ -101,7 +99,7 @@ public class World {
     }
     // Checks if the game is over
     private boolean isGameOver() {
-        return false;
+        return isGameOver;
     }
     public int getRoomId(int x, int y) {
         for (Room room : myRooms) {
@@ -201,25 +199,41 @@ public class World {
             }
         }
     }
+    // Define lastKey as a class member so its value persists between method calls
+    private char lastKey = 'a';
+
     private void updateBoard() {
         if (StdDraw.hasNextKeyTyped()) {
             char key = StdDraw.nextKeyTyped();
             // move left
             if (key == 'a') {
                 movement.tryMove(-1, 0, this);
-                // move down
-            } else if (key == 's') {
-                movement.tryMove(0, -1, this);
-                // move right
-            } else if (key == 'd') {
-                movement.tryMove(1, 0, this);
-                // move up
-            } else if (key == 'w') {
-                movement.tryMove(0, 1, this);
-                // trying to quit
             }
+            // move down
+            else if (key == 's') {
+                movement.tryMove(0, -1, this);
+            }
+            // move right
+            else if (key == 'd') {
+                movement.tryMove(1, 0, this);
+            }
+            // move up
+            else if (key == 'w') {
+                movement.tryMove(0, 1, this);
+            }
+            // trying to quit
+            else if (lastKey == ':') {
+                // If the previous input was ':', check if the current input is 'q'
+                if (key == 'q' || key == 'Q') {
+                    isGameOver = true;
+                    System.exit(0); // Exit the method
+                }
+            }
+            // Update lastKey
+            lastKey = key;
         }
     }
+
 
     public void generateRoom() {
         // Generate random dimensions
@@ -534,25 +548,19 @@ public class World {
         emptyRoomInterface.addWalls();
     }
 
-
-=======
-        initialize();
-        hasMission = false;
-    }
-
-    public void displayStartMission() {
-        // Save current world
-        saveWorld(this);
-
-        // Clear the screen
-        clearScreen();
-
-        Font title = new Font("Monaco", Font.BOLD, 25);
-        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
-        StdDraw.setFont(title);
-        StdDraw.setPenColor(Color.white);
-        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-    }
+//    public void displayStartMission() {
+//        // Save current world
+//        saveWorld(this);
+//
+//        // Clear the screen
+//        clearScreen();
+//
+//        Font title = new Font("Monaco", Font.BOLD, 25);
+//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+//        StdDraw.setFont(title);
+//        StdDraw.setPenColor(Color.white);
+//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+//    }
 
     private void startMission() {
         // Display a message indicating the start of the mission
@@ -563,7 +571,6 @@ public class World {
 
         // Draw the mission environment
         mission.draw();
-        StdDraw.pause(5000);
     }
 
 
@@ -589,34 +596,6 @@ public class World {
             if (StdDraw.hasNextKeyTyped()) {
                 exitLoop = true;
             }
-        }
-    }
-
-    private boolean ifMouseMoved(double x, double y) {
-        if (x != mouseX || y != mouseY) {
-            mouseX = x;
-            mouseY = y;
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    public void saveWorld(World w) {
-        File f = new File("./World.txt");
-        try {
-            if (!f.exists()) {
-                f.createNewFile();
-            }
-            FileOutputStream fs = new FileOutputStream(f);
-            ObjectOutputStream os = new ObjectOutputStream(fs);
-            os.writeObject(w);
-        }  catch (FileNotFoundException e) {
-            System.out.println("file not found");
-            System.exit(0);
-        } catch (IOException e) {
-            System.out.println(e);
-            System.exit(0);
         }
     }
 }

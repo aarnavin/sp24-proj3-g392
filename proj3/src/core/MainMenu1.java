@@ -133,7 +133,7 @@ public class MainMenu1 {
         return new World(567);
     }
 
-    private static void saveWorld(World w) {
+    public static void saveWorld(World w) {
         File f = new File("./World.txt");
         try {
             if (!f.exists()) {

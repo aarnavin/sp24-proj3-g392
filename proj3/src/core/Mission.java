@@ -1,59 +1,12 @@
 package core;
 
 import edu.princeton.cs.algs4.StdDraw;
-<<<<<<< HEAD
-import tileengine.TETile;
-import tileengine.Tileset;
-
-public class Mission {
-    private TETile[][] missionStart;
-    public final int WIDTH = 60;
-    public final int HEIGHT = 40;
-    public Mission() {
-        missionStart = new TETile[WIDTH][HEIGHT];
-        StdDraw.text(7, 19, "Score: ");
-
-
-    }
-
-    /**
-     public void generateRoom() {
-     // Generate random dimensions
-     int randomWidth =  generateWidth();
-     int randomHeight = generateHeight();
-     int startX = generateStartX();
-     int startY = generateStartY();
-
-     int roomId = 0;
-
-     Room thisRoom = new Room(roomId, startX, startY, randomWidth, randomHeight);
-
-     int topX = startX + randomWidth - 1;
-     int topY = startY + randomHeight - 1;
-
-     if (mi[startX][startY] == Tileset.FLOOR || hasNeighbors(startX, startY)) {
-     generateRoom();
-     } else if (world[topX][topY] == Tileset.FLOOR || hasNeighbors(topX, topY)) {
-     generateRoom();
-     } else {
-     // Generate room structure based on the graph from a random point (startX, startY)
-     for (int x = startX; x < startX + randomWidth && x < WIDTH; x++) {
-     for (int y = startY; y < startY + randomHeight && y < HEIGHT; y++) {
-     if (isValid(x, y) && world[x][y] == Tileset.NOTHING) {
-     world[x][y] = Tileset.FLOOR; // Set floor tiles for nodes in the room
-     }
-     }
-     }
-     myRooms.add(thisRoom);
-     }
-     }
-     */
-}
-=======
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Mission {
@@ -69,12 +22,16 @@ public class Mission {
     private int maxHeight;
     public int avatarWidth;
     public int avatarHeight;
+    private boolean missionOver;
     public long seed;
     public Random RANDOM;
     TERenderer ter = new TERenderer();
+    private int score;
+    public static int waterLeft = 2;
 
     public Mission() {
         seed = World.SEED;
+        score = World.score;
         RANDOM = new Random(seed);
         mission = new TETile[WIDTH][HEIGHT];
         initialize();
@@ -112,7 +69,7 @@ public class Mission {
     }
 
     public void generateCoins() {
-        for (int coinCount = 0; coinCount <= 10; coinCount++) {
+        for (int coinCount = 0; coinCount < waterLeft; coinCount++) {
             int randomWidth = generateWidth();
             int randomHeight = generateHeight();
             mission[randomWidth][randomHeight] = Tileset.WATER;
@@ -192,6 +149,45 @@ public class Mission {
         return false;
     }
 
+//    public void drinkWater() {
+//        ArrayList<Integer> waterCoord= hasWater(avatarWidth, avatarHeight);
+//        if (!waterCoord.isEmpty()) {
+//            int waterX = waterCoord.get(0);
+//            int waterY = waterCoord.get(1);
+//            avatarWidth = waterX;
+//            avatarHeight = waterY;
+//            waterCollected++;
+//            score = score + 10;
+//        }
+//    }
+//    public ArrayList<Integer> hasWater(int x, int y) {
+//        ArrayList<Integer> coordinates = new ArrayList<>();
+//        // @Source ChatGPT for the use of a nested array to check for offsets
+//        int[][] offsets = {
+//                {-1, 0}, {1, 0}, // Left and right
+//                {0, -1}, {0, 1}, // Up and down
+//                {-1, -1}, {-1, 1}, // Diagonals
+//                {1, -1}, {1, 1}
+//        };
+//
+//        // Check all adjacent tiles
+//        for (int[] offset : offsets) {
+//            int newX = x + offset[0];
+//            int newY = y + offset[1];
+//
+//            // Check if the adjacent tile is within bounds
+//            if (newX >= 0 && newX < WIDTH && newY >= 0 && newY < HEIGHT) {
+//                // If any adjacent tile is not NOTHING, it has a neighbor
+//                if (mission[newX][newY] == Tileset.WATER) {
+//                    coordinates.add(newX);
+//                    coordinates.add(newY);
+//                    return coordinates;
+//                }
+//            }
+//        }
+//        return coordinates;
+//    }
+
     private void updateBoard() {
         if (StdDraw.hasNextKeyTyped()) {
             char key = StdDraw.nextKeyTyped();
@@ -222,19 +218,18 @@ public class Mission {
         StdDraw.show();
     }
 
-    private boolean isGameOver() {
-        return false;
+    private boolean isMissionOver() {
+        return waterLeft == 0;
     }
 
     public void runMission() {
         // Spawn an avatar
         spawnAvatar();
-
-        while (!isGameOver()) {
+        while (!isMissionOver()) {
+            //drinkWater();
             // Update the board based on user input
             updateBoard();
             renderBoard();
         }
     }
 }
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
