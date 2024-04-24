@@ -47,16 +47,11 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
-<<<<<<< HEAD
-    private long SEED;
     private final TERenderer ter = new TERenderer();
 
-=======
     public static long SEED;
-    private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
     private int lives = 5;
     private int score;
     private String s;
@@ -483,58 +478,18 @@ public class World {
         spawnAvatar();
 
         while (!isGameOver()) {
+            displayHUD();
             checkMission();
-<<<<<<< HEAD
-//            if (hasMission) {
-//                startMission();
-//                world[missionWidth][missionHeight] = Tileset.FLOOR;
-//            }
-=======
             if (hasMission) {
                 startMission();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
                 hasMission = false;
             }
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
             // Update the board based on user input
             updateBoard();
             renderBoard();
         }
     }
-
-    public void clearScreen() {
-<<<<<<< HEAD
-        // Fill the missionStart array with empty tiles
-        for (int x = 0; x < WIDTH; x++) {
-            for (int y = 0; y < HEIGHT; y++) {
-                world[x][y] = Tileset.NOTHING;
-            }
-        }
-    }
-
-//    public void displayStartMission() {
-//        // Clear the screen
-//        clearScreen();
-//
-//        Font title = new Font("Monaco", Font.BOLD, 25);
-//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
-//        StdDraw.setFont(title);
-//        StdDraw.setPenColor(Color.white);
-//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-//        StdDraw.setFont(mainMenu);
-//        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
-//        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
-//        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
-//
-//        // Render the updated screen
-//        ter.renderFrame(world);
-//    }
-//
-//    private void startMission() {
-//        ter.drawTiles(world);
-//        displayStartMission();
-//        StdDraw.show();
-//    }
     private void goToNextInterface() {
         // Create a new World object with a seed for randomness
         World emptyRoomInterface = new World(System.currentTimeMillis());
@@ -546,25 +501,19 @@ public class World {
         emptyRoomInterface.addWalls();
     }
 
-
-=======
-        initialize();
-        hasMission = false;
-    }
-
-    public void displayStartMission() {
-        // Save current world
-        saveWorld(this);
-
-        // Clear the screen
-        clearScreen();
-
-        Font title = new Font("Monaco", Font.BOLD, 25);
-        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
-        StdDraw.setFont(title);
-        StdDraw.setPenColor(Color.white);
-        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-    }
+//    public void displayStartMission() {
+//        // Save current world
+//        saveWorld(this);
+//
+//        // Clear the screen
+//        clearScreen();
+//
+//        Font title = new Font("Monaco", Font.BOLD, 25);
+//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+//        StdDraw.setFont(title);
+//        StdDraw.setPenColor(Color.white);
+//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+//    }
 
     private void startMission() {
         // Display a message indicating the start of the mission
@@ -578,9 +527,6 @@ public class World {
         StdDraw.pause(5000);
     }
 
-
-
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
 
 
     private void displayHUD() {
@@ -597,48 +543,15 @@ public class World {
                 prevY = currentY;
             }
             ter.drawTiles(world); //use drawTiles instead of renderFrame to prevent flickering
-            StdDraw.setPenColor(Color.green);
+            StdDraw.setPenColor(Color.pink);
             StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int) currentX][(int) currentY].description()); // use description from TETile class
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();
 
-<<<<<<< HEAD
             if (StdDraw.hasNextKeyTyped()) {
                 exitLoop = true;
             }
         }
     }
-
-
-
-=======
-    private boolean ifMouseMoved(double x, double y) {
-        if (x != mouseX || y != mouseY) {
-            mouseX = x;
-            mouseY = y;
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    public void saveWorld(World w) {
-        File f = new File("./World.txt");
-        try {
-            if (!f.exists()) {
-                f.createNewFile();
-            }
-            FileOutputStream fs = new FileOutputStream(f);
-            ObjectOutputStream os = new ObjectOutputStream(fs);
-            os.writeObject(w);
-        }  catch (FileNotFoundException e) {
-            System.out.println("file not found");
-            System.exit(0);
-        } catch (IOException e) {
-            System.out.println(e);
-            System.exit(0);
-        }
-    }
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
 }

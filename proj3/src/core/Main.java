@@ -13,12 +13,8 @@ public class Main {
         // build your own world!
         TERenderer ter = new TERenderer();
         ter.initialize(WIDTH, HEIGHT);
-<<<<<<< HEAD
-        MainMenu1 menu = new MainMenu1();
-=======
         MainMenu menu = new MainMenu();
->>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
-        String SEED = menu.playWithKeyboard();
+        String SEED = menu.input();
         TETile[][] world = getWorldFromInput(SEED); // Example input string
         ter.renderFrame(world);
     }
