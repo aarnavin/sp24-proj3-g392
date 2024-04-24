@@ -49,7 +49,7 @@ public class MainMenu {
         drawSelection(selectedOption);
 
         // Handle mouse clicks
-        if (StdDraw.mousePressed()) {
+        if (StdDraw.isMousePressed()) {
             double mouseX = StdDraw.mouseX();
             double mouseY = StdDraw.mouseY();
             handleMouseClick(mouseX, mouseY);
@@ -61,11 +61,14 @@ public class MainMenu {
         double menuItemWidth = W * 0.2;
         double menuItemHeight = H * 0.08;
 
-        Rectangle newGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 5.5 / 10 -
+        Rectangle newGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 5.5 / 10
+                -
                 menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
-        Rectangle loadGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 4.5 / 10 -
+        Rectangle loadGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 4.5 / 10
+                -
                 menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
-        Rectangle quitGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 3.5 / 10 -
+        Rectangle quitGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 3.5 / 10
+                -
                 menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
 
         // Check if the mouse click falls within the bounds of any menu item
@@ -116,19 +119,20 @@ public class MainMenu {
                     case 'l':
                     case 'L':
                         loadAndRunGame();
+                        break;
                     case 'q':
                     case 'Q':
                         quitGame();
                         break;
                     default:
                 }
-            } else if (StdDraw.mousePressed()) {
+            } else if (StdDraw.isMousePressed()) {
                 double mouseX = StdDraw.mouseX();
                 double mouseY = StdDraw.mouseY();
                 // Define the boundaries of each menu item based on the borders
                 double menuItemWidth = W * 0.2;
                 double menuItemHeight = H * 0.08;
-                Rectangle newGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 5.5 / 10 
+                Rectangle newGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 5.5 / 10
                         -
                         menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
                 Rectangle loadGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 4.5 / 10
