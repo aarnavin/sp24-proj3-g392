@@ -7,6 +7,54 @@ import java.awt.*;
 import java.io.*;
 
 public class MainMenu {
+<<<<<<< HEAD
+
+    public static void showMainMenu() {
+        while (true) {
+            if (StdDraw.hasNextKeyTyped()) {
+                char key = Character.toLowerCase(StdDraw.nextKeyTyped());
+                switch (key) {
+                    case 'n':
+                    case 'N':
+                        startNewGame();
+                        return;
+                    case 'l':
+                    case 'L':
+                        loadSavedGame();
+                        return;
+                    case ':':
+                        handleColonCommand();
+                        return;
+                    case 'q':
+                    case 'Q':
+                        quitGame();
+                        return;
+                    default:
+                        // Handle other keys if needed
+                        break;
+                }
+            }
+        }
+    }
+
+    private static void startNewGame() {
+        // Implement logic to start a new game
+        // For example:
+        System.out.println("Starting a new game...");
+    }
+
+    private static void loadSavedGame() {
+        // Implement logic to load a saved game
+        // For example:
+        System.out.println("Loading saved game...");
+    }
+
+    private static void handleColonCommand() {
+        if (StdDraw.hasNextKeyTyped()) {
+            char command = Character.toUpperCase(StdDraw.nextKeyTyped());
+            if (command == 'Q') {
+                saveAndQuit();
+=======
     private long SEED;
     private static final int MENUW = 60;
     private static final int MENUH = 40;
@@ -120,10 +168,28 @@ public class MainMenu {
                     break;
                 }
                 default:
+>>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
             }
         }
     }
 
+<<<<<<< HEAD
+    private static void saveAndQuit() {
+        // Implement logic to save the game state and quit
+        // For example:
+        System.out.println("Saving and quitting...");
+        // Save game state
+        // Quit the program
+        System.exit(0);
+    }
+
+    private static void quitGame() {
+        // Implement logic to quit the game without saving
+        // For example:
+        System.out.println("Quitting without saving...");
+        // Quit the program
+        System.exit(0);
+=======
     public World loadWorld() {
         File f = new File("./World.txt");
         if (f.exists()) {
@@ -144,5 +210,6 @@ public class MainMenu {
         }
         /* In the case no World has been saved yet, we return a new one. */
         return new World(567);
+>>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
     }
 }

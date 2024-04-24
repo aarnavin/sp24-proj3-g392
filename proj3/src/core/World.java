@@ -47,10 +47,16 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
+<<<<<<< HEAD
+    private long SEED;
+    private final TERenderer ter = new TERenderer();
+
+=======
     public static long SEED;
     private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
+>>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
     private int lives = 5;
     private int score;
     private String s;
@@ -478,11 +484,18 @@ public class World {
 
         while (!isGameOver()) {
             checkMission();
+<<<<<<< HEAD
+//            if (hasMission) {
+//                startMission();
+//                world[missionWidth][missionHeight] = Tileset.FLOOR;
+//            }
+=======
             if (hasMission) {
                 startMission();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
                 hasMission = false;
             }
+>>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
             // Update the board based on user input
             updateBoard();
             renderBoard();
@@ -490,6 +503,51 @@ public class World {
     }
 
     public void clearScreen() {
+<<<<<<< HEAD
+        // Fill the missionStart array with empty tiles
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                world[x][y] = Tileset.NOTHING;
+            }
+        }
+    }
+
+//    public void displayStartMission() {
+//        // Clear the screen
+//        clearScreen();
+//
+//        Font title = new Font("Monaco", Font.BOLD, 25);
+//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+//        StdDraw.setFont(title);
+//        StdDraw.setPenColor(Color.white);
+//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+//        StdDraw.setFont(mainMenu);
+//        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
+//        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
+//        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
+//
+//        // Render the updated screen
+//        ter.renderFrame(world);
+//    }
+//
+//    private void startMission() {
+//        ter.drawTiles(world);
+//        displayStartMission();
+//        StdDraw.show();
+//    }
+    private void goToNextInterface() {
+        // Create a new World object with a seed for randomness
+        World emptyRoomInterface = new World(System.currentTimeMillis());
+
+        // Generate one empty room
+        generateRoom();
+
+        // Add walls to the empty room
+        emptyRoomInterface.addWalls();
+    }
+
+
+=======
         initialize();
         hasMission = false;
     }
@@ -522,30 +580,39 @@ public class World {
 
 
 
+>>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
 
 
     private void displayHUD() {
         StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
-        int mX = (int) Math.floor(StdDraw.mouseX());
-        int mY = (int) Math.floor(StdDraw.mouseY());
+        double prevX = Math.floor(StdDraw.mouseX());
+        double prevY = Math.floor(StdDraw.mouseY());
+        boolean exitLoop = false;
 
-        while (!StdDraw.hasNextKeyTyped()) {
-            if (ifMouseMoved(StdDraw.mouseX(), StdDraw.mouseY())) {
-                mX = (int) Math.floor(StdDraw.mouseX());
-                mY = (int) Math.floor(StdDraw.mouseY());
+        while (!exitLoop) {
+            double currentX = Math.floor(StdDraw.mouseX());
+            double currentY = Math.floor(StdDraw.mouseY());
+            if (currentX != prevX || currentY != prevY) {
+                prevX = currentX;
+                prevY = currentY;
             }
-            ter.renderFrame(world);
+            ter.drawTiles(world); //use drawTiles instead of renderFrame to prevent flickering
             StdDraw.setPenColor(Color.green);
-            StdDraw.textLeft(1, HEIGHT - 1, "Right now you are pointing at: " + world[mX][mY].description()); // use description from TETile class
-            DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-            Date date = new Date();
-            StdDraw.textLeft(1, HEIGHT - 2, df.format(date));
+            StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int) currentX][(int) currentY].description()); // use description from TETile class
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();
+
+<<<<<<< HEAD
+            if (StdDraw.hasNextKeyTyped()) {
+                exitLoop = true;
+            }
         }
     }
 
+
+
+=======
     private boolean ifMouseMoved(double x, double y) {
         if (x != mouseX || y != mouseY) {
             mouseX = x;
@@ -573,4 +640,5 @@ public class World {
             System.exit(0);
         }
     }
+>>>>>>> 28dde34c2ab9fbd9f8e2eec1ce283fad73877623
 }
