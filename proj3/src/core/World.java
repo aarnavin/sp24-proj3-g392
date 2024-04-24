@@ -47,7 +47,7 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
-    private long SEED;
+    public static long SEED;
     private final TERenderer ter = new TERenderer();
     private double mouseX;
     private double mouseY;
@@ -59,7 +59,7 @@ public class World {
 
     public World(long seed) {
         RANDOM = new Random(seed);
-
+        SEED = seed;
         world = new TETile[WIDTH][HEIGHT];
         myRooms = new ArrayList<>();
         initialize();
@@ -126,10 +126,14 @@ public class World {
     }
 
     // Spawn an avatar and set its position to a random floor tile
+    // generate a random index, and choose that room and place the avatar within that room
     private void spawnAvatar() {
         int randomWidth = generateWidth();
         int randomHeight = generateHeight();
-        if (world[randomWidth][randomHeight] != Tileset.FLOOR) {
+
+        if (hasMission(randomWidth, randomHeight)) {
+            spawnAvatar();
+        } else if (world[randomWidth][randomHeight] != Tileset.FLOOR) {
             findNearestFloorTileAndPlaceAvatar();
         } else {
             world[randomWidth][randomHeight] = Tileset.AVATAR;
@@ -200,16 +204,16 @@ public class World {
             char key = StdDraw.nextKeyTyped();
             // move left
             if (key == 'a') {
-                movement.tryMove(-1, 0);
+                movement.tryMove(-1, 0, this);
                 // move down
             } else if (key == 's') {
-                movement.tryMove(0, -1);
+                movement.tryMove(0, -1, this);
                 // move right
             } else if (key == 'd') {
-                movement.tryMove(1, 0);
+                movement.tryMove(1, 0, this);
                 // move up
             } else if (key == 'w') {
-                movement.tryMove(0, 1);
+                movement.tryMove(0, 1, this);
                 // trying to quit
             }
         }
@@ -473,11 +477,11 @@ public class World {
         spawnAvatar();
 
         while (!isGameOver()) {
-            displayHUD();
             checkMission();
             if (hasMission) {
                 startMission();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
+                hasMission = false;
             }
             // Update the board based on user input
             updateBoard();
@@ -486,15 +490,14 @@ public class World {
     }
 
     public void clearScreen() {
-        // Fill the missionStart array with empty tiles
-        for (int x = 0; x < WIDTH; x++) {
-            for (int y = 0; y < HEIGHT; y++) {
-                world[x][y] = Tileset.NOTHING;
-            }
-        }
+        initialize();
+        hasMission = false;
     }
 
     public void displayStartMission() {
+        // Save current world
+        saveWorld(this);
+
         // Clear the screen
         clearScreen();
 
@@ -503,30 +506,20 @@ public class World {
         StdDraw.setFont(title);
         StdDraw.setPenColor(Color.white);
         StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-        StdDraw.setFont(mainMenu);
-        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
-        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
-        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
-
-        // Render the updated screen
-        ter.renderFrame(world);
     }
 
     private void startMission() {
-        ter.drawTiles(world);
-        displayStartMission();
-        StdDraw.show();
-    }
-    private void goToNextInterface() {
-        // Create a new World object with a seed for randomness
-        World emptyRoomInterface = new World(System.currentTimeMillis());
+        // Display a message indicating the start of the mission
+        System.out.println("Mission started!");
 
-        // Generate one empty room
-        generateRoom();
+        // For example, you might want to create an instance of the Mission class
+        Mission mission = new Mission();
 
-        // Add walls to the empty room
-        emptyRoomInterface.addWalls();
+        // Draw the mission environment
+        mission.draw();
+        StdDraw.pause(5000);
     }
+
 
 
 
@@ -560,6 +553,24 @@ public class World {
             return true;
         } else {
             return false;
+        }
+    }
+
+    public void saveWorld(World w) {
+        File f = new File("./World.txt");
+        try {
+            if (!f.exists()) {
+                f.createNewFile();
+            }
+            FileOutputStream fs = new FileOutputStream(f);
+            ObjectOutputStream os = new ObjectOutputStream(fs);
+            os.writeObject(w);
+        }  catch (FileNotFoundException e) {
+            System.out.println("file not found");
+            System.exit(0);
+        } catch (IOException e) {
+            System.out.println(e);
+            System.exit(0);
         }
     }
 }

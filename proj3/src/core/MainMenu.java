@@ -145,22 +145,4 @@ public class MainMenu {
         /* In the case no World has been saved yet, we return a new one. */
         return new World(567);
     }
-
-    private static void saveWorld(World w) {
-        File f = new File("./World.txt");
-        try {
-            if (!f.exists()) {
-                f.createNewFile();
-            }
-            FileOutputStream fs = new FileOutputStream(f);
-            ObjectOutputStream os = new ObjectOutputStream(fs);
-            os.writeObject(w);
-        }  catch (FileNotFoundException e) {
-            System.out.println("file not found");
-            System.exit(0);
-        } catch (IOException e) {
-            System.out.println(e);
-            System.exit(0);
-        }
-    }
 }
