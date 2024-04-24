@@ -1,7 +1,6 @@
 package core;
 
 import java.io.*;
-import java.util.Date; // Add this import statement
 import edu.princeton.cs.algs4.StdDraw;
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 import tileengine.TERenderer;
@@ -19,9 +18,9 @@ public class World {
     private int MAX_HEIGHT = 8;
     private final Double MIN_AREA_PERCENT = 0.16;
     public final int WIDTH = 60;
-    private final int W_LOWER_BOUND = 1;
+    public final int W_LOWER_BOUND = 1;
     public final int HEIGHT = 40;
-    private final int H_LOWER_BOUND = 1;
+    public final int H_LOWER_BOUND = 1;
     private static final int MENUW = 40;
     private static final int MENUH = 60;
     private Random RANDOM;
@@ -41,10 +40,8 @@ public class World {
     private boolean hasMission;
     private final TERenderer ter = new TERenderer();
     public static long SEED;
-    private int lives = 5;
+    public int lives = 5;
     public static int score = 0;
-    private String s;
-
 
 
     public World(long seed) {
@@ -198,21 +195,13 @@ public class World {
             // move left
             if (key == 'a') {
                 movement.tryMove(-1, 0, this);
-            }
-            // move down
-            else if (key == 's') {
+            } else if (key == 's') {
                 movement.tryMove(0, -1, this);
-            }
-            // move right
-            else if (key == 'd') {
+            } else if (key == 'd') {
                 movement.tryMove(1, 0, this);
-            }
-            // move up
-            else if (key == 'w') {
+            } else if (key == 'w') {
                 movement.tryMove(0, 1, this);
-            }
-            // trying to quit
-            else if (lastKey == ':') {
+            } else if (lastKey == ':') {
                 // If the previous input was ':', check if the current input is 'q'
                 if (key == 'q' || key == 'Q') {
                     isGameOver = true;
@@ -496,7 +485,6 @@ public class World {
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
                 score = score + 100;
                 hasMission = false;
-                score++;
             }
             // Update the board based on user input
             updateBoard();
@@ -541,7 +529,8 @@ public class World {
             }
             ter.drawTiles(world); //use drawTiles instead of renderFrame to prevent flickering
             StdDraw.setPenColor(Color.pink);
-            StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int) currentX][(int) currentY].description()); // use description from TETile class
+            StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int)
+                    currentX][(int) currentY].description()); // use description from TETile class
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();

@@ -80,8 +80,8 @@ public class Mission {
         // Generate random dimensions
         int width = roomWidth;
         int height = roomHeight;
-        int startX = WIDTH / 2 - width/2;
-        int startY = HEIGHT / 2 - height/2;
+        int startX = WIDTH / 2 - width / 2;
+        int startY = HEIGHT / 2 - height / 2;
 
         int roomId = 0;
 

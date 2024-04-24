@@ -15,8 +15,8 @@ public class Main {
         ter.initialize(WIDTH, HEIGHT);
 
         MainMenu menu = new MainMenu();
-        String SEED = menu.input();
-        TETile[][] world = getWorldFromInput(SEED); // Example input string
+        String Seed = menu.input();
+        TETile[][] world = getWorldFromInput(Seed); // Example input string
         ter.renderFrame(world);
     }
 }

@@ -149,20 +149,7 @@ public class MainMenu {
     public World loadWorld() {
         File f = new File("./World.txt");
         if (f.exists()) {
-            try {
-                FileInputStream fs = new FileInputStream(f);
-                ObjectInputStream os = new ObjectInputStream(fs);
-                return (World) os.readObject();
-            } catch (FileNotFoundException e) {
-                System.out.println("file not found");
-                System.exit(0);
-            } catch (IOException e) {
-                System.out.println(e);
-                System.exit(0);
-            } catch (ClassNotFoundException e) {
-                System.out.println("class not found");
-                System.exit(0);
-            }
+
         }
         /* In the case no World has been saved yet, we return a new one. */
         return new World(123321);
