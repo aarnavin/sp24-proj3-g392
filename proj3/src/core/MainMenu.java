@@ -1,7 +1,9 @@
 package core;
-
 import edu.princeton.cs.algs4.StdDraw;
 import tileengine.TERenderer;
+import tileengine.TETile;
+import tileengine.Tileset;
+import utils.FileUtils;
 
 import java.awt.*;
 import java.io.*;
@@ -9,11 +11,11 @@ import java.io.*;
 public class MainMenu {
     private static final int W = 60;
     private static final int H = 40;
+    private static final String SAVE_FILE = "src/save.txt";
     private boolean isGameOver;
     private final TERenderer ter = new TERenderer();
 
     private void showMainMenu() {
-        //@Chat GPT was used to customize the main menu
         // Set up colors
         Color backgroundColor = new Color(30, 30, 30);
         Color titleColor = new Color(255, 255, 255);
@@ -45,7 +47,37 @@ public class MainMenu {
         // Show selection
         int selectedOption = 0; // Change this value based on user input
         drawSelection(selectedOption);
+
+        // Handle mouse clicks
+        if (StdDraw.mousePressed()) {
+            double mouseX = StdDraw.mouseX();
+            double mouseY = StdDraw.mouseY();
+            handleMouseClick(mouseX, mouseY);
+        }
     }
+
+    private void handleMouseClick(double mouseX, double mouseY) {
+        // Define the boundaries of each menu item based on the borders
+        double menuItemWidth = W * 0.2;
+        double menuItemHeight = H * 0.08;
+
+        Rectangle newGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 5.5 / 10 -
+                menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
+        Rectangle loadGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 4.5 / 10 -
+                menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
+        Rectangle quitGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 3.5 / 10 -
+                menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
+
+        // Check if the mouse click falls within the bounds of any menu item
+        if (newGameBounds.contains(mouseX, mouseY)) {
+            handleNewGameInput();
+        } else if (loadGameBounds.contains(mouseX, mouseY)) {
+            loadAndRunGame();
+        } else if (quitGameBounds.contains(mouseX, mouseY)) {
+            quitGame();
+        }
+    }
+
 
     private void drawBorders() {
         double width = W * 0.2;
@@ -56,7 +88,6 @@ public class MainMenu {
         StdDraw.rectangle(W / 2, H * 4.5 / 10, width / 2, height / 2);
         StdDraw.rectangle(W / 2, H * 3.5 / 10, width / 2, height / 2);
     }
-
 
     private static void drawSelection(int selectedOption) {
         double x0 = W * 0.4;
@@ -76,26 +107,53 @@ public class MainMenu {
         StdDraw.show();
 
         while (true) {
-            char key = getNextKey();
-            switch (key) {
-                case 'n':
-                case 'N':
+            if (StdDraw.hasNextKeyTyped()) {
+                char key = getNextKey();
+                switch (key) {
+                    case 'n':
+                    case 'N':
+                        return handleNewGameInput();
+                    case 'l':
+                    case 'L':
+                        loadAndRunGame();
+                    case 'q':
+                    case 'Q':
+                        quitGame();
+                        break;
+                    default:
+                }
+            } else if (StdDraw.mousePressed()) {
+                double mouseX = StdDraw.mouseX();
+                double mouseY = StdDraw.mouseY();
+                // Define the boundaries of each menu item based on the borders
+                double menuItemWidth = W * 0.2;
+                double menuItemHeight = H * 0.08;
+                Rectangle newGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 5.5 / 10 
+                        -
+                        menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
+                Rectangle loadGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 4.5 / 10
+                        -
+                        menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
+                Rectangle quitGameBounds = new Rectangle((int) (W / 2 - menuItemWidth / 2), (int) (H * 3.5 / 10
+                        -
+                        menuItemHeight / 2), (int) menuItemWidth, (int) menuItemHeight);
+
+                // Check if the mouse click falls within the bounds of any menu item
+                if (newGameBounds.contains(mouseX, mouseY)) {
                     return handleNewGameInput();
-                case 'l':
-                case 'L':
+                } else if (loadGameBounds.contains(mouseX, mouseY)) {
                     loadAndRunGame();
-                    break;
-                case 'q':
-                case 'Q':
+                } else if (quitGameBounds.contains(mouseX, mouseY)) {
                     quitGame();
-                    break;
-                default:
+                }
             }
         }
     }
 
+
     private char getNextKey() {
         while (!StdDraw.hasNextKeyTyped()) {
+            // user input
         }
         return StdDraw.nextKeyTyped();
     }
@@ -109,7 +167,7 @@ public class MainMenu {
             if (Character.isDigit(c)) {
                 seedBuilder.append(c);
             }
-            if (c == '#') {
+            if (c == 's') {
                 String seed = seedBuilder.toString();
                 return seed;
             }
@@ -118,11 +176,10 @@ public class MainMenu {
     }
 
     private void loadAndRunGame() {
-        World w = loadWorld();
-        ter.initialize(80, 30);
-        ter.renderFrame(w.getWorld());
-        isGameOver = false;
-        w.runGame();
+        ter.initialize(W, H);
+        TETile[][] tiles = loadBoard(SAVE_FILE);
+        World myWorld = new World(W, H, tiles);
+        ter.renderFrame(tiles);
     }
 
     private void quitGame() {
@@ -146,30 +203,82 @@ public class MainMenu {
 
 
 
-    public World loadWorld() {
-        File f = new File("./World.txt");
-        if (f.exists()) {
+    public TETile[][] loadBoard(String filename) {
+        String contents = FileUtils.readFile(filename);
+        String[] lines = contents.split("\\r?\\n");
 
+        String[] dimensions = lines[0].split(" ");
+        int width = Integer.parseInt(dimensions[0]);
+        int height = Integer.parseInt(dimensions[1]);
+
+        TETile[][] loadedBoard = new TETile[width][height];
+
+        for (int y = height - 1; y >= 0; y--) {
+            String line = lines[height - y];
+            for (int x = 0; x < width; x++) {
+                char cellChar = line.charAt(x);
+                if (cellChar == '1') {
+                    loadedBoard[x][y] = Tileset.WALL;
+                } else if (cellChar == '2') {
+                    loadedBoard[x][y] = Tileset.FLOOR;
+                } else if (cellChar == '3') {
+                    loadedBoard[x][y] = Tileset.LOCKED_DOOR;
+                } else if (cellChar == '4') {
+                    loadedBoard[x][y] = Tileset.AVATAR;
+                } else if (cellChar == '0') {
+                    loadedBoard[x][y] = Tileset.NOTHING;
+                }
+            }
         }
-        /* In the case no World has been saved yet, we return a new one. */
-        return new World(123321);
+
+        return loadedBoard;
     }
 
-    private static void saveWorld(World w) {
-        File f = new File("./World.txt");
-        try {
-            if (!f.exists()) {
-                f.createNewFile();
+    public static void saveBoard() {
+        String dimensions = W + " " + H + "\n";
+
+        StringBuilder boardState = new StringBuilder();
+        for (int y = H - 1; y >= 0; y--) {
+            for (int x = 0; x < W; x++) {
+                if (World.world[x][y].equals(Tileset.WALL)) {
+                    boardState.append("1");
+                } else if (World.world[x][y].equals(Tileset.FLOOR)) {
+                    boardState.append("2");
+                } else if (World.world[x][y].equals(Tileset.LOCKED_DOOR)) {
+                    boardState.append("3");
+                } else if (World.world[x][y].equals(Tileset.AVATAR)) {
+                    boardState.append("4");
+                } else {
+                    boardState.append("0");
+                }
             }
-            FileOutputStream fs = new FileOutputStream(f);
-            ObjectOutputStream os = new ObjectOutputStream(fs);
-            os.writeObject(w);
-        }  catch (FileNotFoundException e) {
-            System.out.println("file not found");
-            System.exit(0);
-        } catch (IOException e) {
-            System.out.println(e);
-            System.exit(0);
+            boardState.append("\n");
         }
+
+        FileUtils.writeFile(SAVE_FILE, dimensions + boardState.toString());
+    }
+
+    public static void saveBoard(TETile[][] tiles) {
+        String dimensions = W + " " + H + "\n";
+
+        StringBuilder boardState = new StringBuilder();
+        for (int y = H - 1; y >= 0; y--) {
+            for (int x = 0; x < W; x++) {
+                if (tiles[x][y].equals(Tileset.WALL)) {
+                    boardState.append("1");
+                } else if (tiles[x][y].equals(Tileset.FLOOR)) {
+                    boardState.append("2");
+                } else if (tiles[x][y].equals(Tileset.LOCKED_DOOR)) {
+                    boardState.append("3");
+                } else if (tiles[x][y].equals(Tileset.AVATAR)) {
+                    boardState.append("4");
+                } else {
+                    boardState.append("0");
+                }
+            }
+            boardState.append("\n");
+        }
+
+        FileUtils.writeFile(SAVE_FILE, dimensions + boardState.toString());
     }
 }

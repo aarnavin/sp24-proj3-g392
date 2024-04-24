@@ -9,21 +9,21 @@ import java.util.Random;
 public class Mission {
     private TETile[][] mission;
     private Movement movement;
-    public final int WIDTH = 60;
-    public final int HEIGHT = 40;
-    public final int roomWidth = 25;
-    public final int roomHeight = 15;
+    private final int WIDTH = 60;
+    private final int HEIGHT = 40;
+    private final int roomWidth = 25;
+    private final int roomHeight = 15;
     private int minWidth;
     private int maxWidth;
     private int minHeight;
     private int maxHeight;
-    public int avatarWidth;
-    public int avatarHeight;
+    int avatarWidth;
+    int avatarHeight;
     private boolean missionOver;
-    public long seed;
-    public Random RANDOM;
+    private long seed;
+    private Random RANDOM;
     TERenderer ter = new TERenderer();
-    public static int waterLeft = 2;
+    static int waterLeft = 2;
 
     public Mission() {
         seed = World.SEED;

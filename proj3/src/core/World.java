@@ -11,37 +11,34 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class World {
-    private TETile[][] world;
+    static TETile[][] world;
     private int MIN_WIDTH = 3;
     private int MAX_WIDTH = 4;
     private int MIN_HEIGHT = 3;
     private int MAX_HEIGHT = 8;
     private final Double MIN_AREA_PERCENT = 0.16;
-    public final int WIDTH = 60;
-    public final int W_LOWER_BOUND = 1;
-    public final int HEIGHT = 40;
-    public final int H_LOWER_BOUND = 1;
-    private static final int MENUW = 40;
-    private static final int MENUH = 60;
+    private final int WIDTH = 60;
+    private final int W_LOWER_BOUND = 1;
+    private final int HEIGHT = 40;
+    private final int H_LOWER_BOUND = 1;
     private Random RANDOM;
     private ArrayList<Room> myRooms;
     private WeightedQuickUnionUF tracker;
     // avatar width
-    public int avatarWidth;
+    int avatarWidth;
     // avatar height
-    public int avatarHeight;
+    int avatarHeight;
     // mission width
-    public int missionWidth;
+    int missionWidth;
     // mission height
-    public int missionHeight;
+    private int missionHeight;
     // Checks for if the game is over
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
     private final TERenderer ter = new TERenderer();
-    public static long SEED;
-    public int lives = 5;
-    public static int score = 0;
+    static long SEED;
+    private static int score = 0;
 
 
     public World(long seed) {
@@ -62,12 +59,23 @@ public class World {
         runGame();
     }
 
+    public World(int W, int H, TETile[][] tiles) {
+        world = new TETile[W][H];
+        ter.renderFrame(tiles);
+
+        runGame(tiles);
+    }
+
     public TETile[][] getWorld() {
         return world;
     }
 
     public int generateWidth() {
         return RANDOM.nextInt(MAX_WIDTH - MIN_WIDTH + 1) + MIN_WIDTH; // Credit to ChatGPT for this logic
+    }
+
+    public int generateInBounds(int min, int max) {
+        return RANDOM.nextInt(max - min + 1) + min; // Credit to ChatGPT for this logic
     }
 
     public int generateHeight() {
@@ -79,6 +87,11 @@ public class World {
     public int generateStartY() {
         return RANDOM.nextInt(HEIGHT - 8 - H_LOWER_BOUND) + H_LOWER_BOUND; // to fix falling rooms
     }
+
+    public int generateRoomId() {
+        return RANDOM.nextInt(myRooms.size());
+    }
+
 
     public boolean isValid(int x, int y) {
         // Implementation to check if the given position (x, y) is within the bounds of the world
@@ -115,18 +128,20 @@ public class World {
     // Spawn an avatar and set its position to a random floor tile
     // generate a random index, and choose that room and place the avatar within that room
     private void spawnAvatar() {
-        int randomWidth = generateWidth();
-        int randomHeight = generateHeight();
+        int randomRoomId = generateRoomId();
+        Room avatarRoom = myRooms.get(randomRoomId);
 
-        if (hasMission(randomWidth, randomHeight)) {
-            spawnAvatar();
-        } else if (world[randomWidth][randomHeight] != Tileset.FLOOR) {
-            findNearestFloorTileAndPlaceAvatar();
-        } else {
-            world[randomWidth][randomHeight] = Tileset.AVATAR;
-            avatarHeight = randomHeight;
-            avatarWidth = randomWidth;
-        }
+        int startX = avatarRoom.getStartX();
+        int startY = avatarRoom.getStartY();
+        int roomX = avatarRoom.getWidth();
+        int roomY = avatarRoom.getHeight();
+
+        int randomWidth = generateInBounds(startX, startX + roomX - 1);
+        int randomHeight = generateInBounds(startY, startY + roomY - 1);
+
+        world[randomWidth][randomHeight] = Tileset.AVATAR;
+        avatarHeight = randomHeight;
+        avatarWidth = randomWidth;
     }
 
     // Method to find the nearest floor tile and place the avatar
@@ -205,6 +220,32 @@ public class World {
                 // If the previous input was ':', check if the current input is 'q'
                 if (key == 'q' || key == 'Q') {
                     isGameOver = true;
+                    MainMenu.saveBoard();
+                    System.exit(0); // Exit the method
+                }
+            }
+            // Update lastKey
+            lastKey = key;
+        }
+    }
+
+    private void updateBoard(TETile[][] tiles, int avaX, int avaY) {
+        if (StdDraw.hasNextKeyTyped()) {
+            char key = StdDraw.nextKeyTyped();
+            // move left
+            if (key == 'a') {
+                movement.tryMove(-1, 0, tiles);
+            } else if (key == 's') {
+                movement.tryMove(0, -1, tiles);
+            } else if (key == 'd') {
+                movement.tryMove(1, 0, tiles);
+            } else if (key == 'w') {
+                movement.tryMove(0, 1, tiles);
+            } else if (lastKey == ':') {
+                // If the previous input was ':', check if the current input is 'q'
+                if (key == 'q' || key == 'Q') {
+                    isGameOver = true;
+                    MainMenu.saveBoard(tiles);
                     System.exit(0); // Exit the method
                 }
             }
@@ -462,10 +503,34 @@ public class World {
         return false;
     }
 
+    public ArrayList<Integer> findAvatarCoordinates(TETile[][] tiles) {
+        ArrayList<Integer> avatarCoordinates = new ArrayList<>();
+
+        int width = tiles.length;
+        int height = tiles[0].length;
+
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (tiles[x][y] == Tileset.AVATAR) {
+                    avatarCoordinates.add(x);
+                    avatarCoordinates.add(y);
+                }
+            }
+        }
+
+        return avatarCoordinates;
+    }
+
     private void renderBoard() {
         ter.drawTiles(world);
         StdDraw.show();
     }
+
+    private void renderBoard(TETile[][] tiles) {
+        ter.drawTiles(tiles);
+        StdDraw.show();
+    }
+
 
     public void runGame() {
         // Spawn an avatar
@@ -492,6 +557,33 @@ public class World {
         }
     }
 
+    public void runGame(TETile[][] tiles) {
+        ArrayList<Integer> coords = findAvatarCoordinates(tiles);
+        int avatarX = coords.get(0);
+        int avatarY = coords.get(1);
+        movement = new Movement(WIDTH, HEIGHT, tiles, avatarX, avatarY);
+        while (!isGameOver()) {
+            displayHUD(tiles);
+            checkMission();
+            if (hasMission) {
+                drawFrame("Drink all the water! Good Luck!");
+                StdDraw.pause(5000);
+                ter.resetFont();
+                startMission();
+                drawFrame("Congrats! Now you are hydrated!");
+                StdDraw.pause(5000);
+                ter.resetFont();
+                world[missionWidth][missionHeight] = Tileset.FLOOR;
+                score = score + 100;
+                hasMission = false;
+            }
+            // Update the board based on user input
+            updateBoard(tiles, avatarX, avatarY);
+            renderBoard(tiles);
+        }
+        ter.renderFrame(tiles);
+    }
+
     // Credits to Chat GPT for this method
     public void drawFrame(String str) {
         int midWidth = WIDTH / 2;
@@ -515,6 +607,30 @@ public class World {
 
 
     private void displayHUD() {
+        StdDraw.enableDoubleBuffering();
+        double prevX = Math.floor(StdDraw.mouseX());
+        double prevY = Math.floor(StdDraw.mouseY());
+        boolean exitLoop = false;
+        while (!exitLoop) {
+            double currentX = Math.floor(StdDraw.mouseX());
+            double currentY = Math.floor(StdDraw.mouseY());
+            if (currentX != prevX || currentY != prevY) {
+                prevX = currentX;
+                prevY = currentY;
+            }
+            ter.drawTiles(world);
+            StdDraw.setPenColor(Color.pink);
+            StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int)
+                    currentX][(int) currentY].description()); // use description from TETile class
+            StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
+            StdDraw.show();
+            if (StdDraw.hasNextKeyTyped()) {
+                exitLoop = true;
+            }
+        }
+    }
+
+    private void displayHUD(TETile[][] tiles) {
         StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
         double prevX = Math.floor(StdDraw.mouseX());
         double prevY = Math.floor(StdDraw.mouseY());
@@ -527,11 +643,10 @@ public class World {
                 prevX = currentX;
                 prevY = currentY;
             }
-            ter.drawTiles(world); //use drawTiles instead of renderFrame to prevent flickering
+            ter.drawTiles(tiles);
             StdDraw.setPenColor(Color.pink);
-            StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int)
-                    currentX][(int) currentY].description()); // use description from TETile class
-            StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
+            StdDraw.text(WIDTH * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + tiles[(int)
+                    currentX][(int) currentY].description());
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();
             if (StdDraw.hasNextKeyTyped()) {
