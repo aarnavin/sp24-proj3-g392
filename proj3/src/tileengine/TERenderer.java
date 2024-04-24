@@ -88,6 +88,12 @@ public class TERenderer {
         StdDraw.show();
     }
 
+    public void renderFrame2(TETile[][] world) {
+        StdDraw.clear(new Color(0, 0, 0));
+        drawTiles(world);
+        StdDraw.show();
+    }
+
     /**
      * Draws all world tiles without clearing the canvas or showing the tiles.
      * @param world the 2D TETile[][] array to render

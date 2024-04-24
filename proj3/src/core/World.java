@@ -18,6 +18,9 @@ import java.util.Random;
 
 public class World {
     private TETile[][] world;
+    private Mission mission;
+    private TETile[][] missionStart;
+    private TETile[][] missionEnd;
     private int MIN_WIDTH = 3;
     private int MAX_WIDTH = 4;
     private int MIN_HEIGHT = 3;
@@ -32,12 +35,8 @@ public class World {
     private WeightedQuickUnionUF tracker;
     // avatar width
     public int avatarWidth;
-    // curr avatar width
-    public int currAvatarWidth;
     // avatar height
     public int avatarHeight;
-    // curr avatar height
-    public int currAvatarHeight;
     // mission width
     public int missionWidth;
     // mission height
@@ -46,15 +45,13 @@ public class World {
     private Movement movement;
     private boolean isGameOver;
     private boolean hasMission;
+    private long SEED;
     private final TERenderer ter = new TERenderer();
-    private double mouseX;
-    private double mouseY;
-    private int lives;
+
+    private int lives = 5;
     private int score;
-    private static final int MENUW = 40;
-    private static final int MENUH = 60;
     private String s;
-    private static long SEED;
+
 
 
     public World(long seed) {
@@ -72,7 +69,6 @@ public class World {
         generateMission();
 
         movement = new Movement(WIDTH, HEIGHT, this);
-        playWithKeyboard();
         runGame();
     }
 
@@ -135,9 +131,7 @@ public class World {
         } else {
             world[randomWidth][randomHeight] = Tileset.AVATAR;
             avatarHeight = randomHeight;
-            currAvatarHeight = randomHeight;
             avatarWidth = randomWidth;
-            currAvatarWidth = randomWidth;
         }
     }
 
@@ -153,9 +147,7 @@ public class World {
                     if (isValid(targetX, targetY) && world[targetX][targetY] == Tileset.FLOOR) {
                         world[targetX][targetY] = Tileset.AVATAR;
                         avatarHeight = targetX;
-                        currAvatarHeight = targetX;
                         avatarWidth = targetY;
-                        currAvatarWidth = targetY;
                         return;
                     }
                 }
@@ -178,10 +170,6 @@ public class World {
 
     // Check for mission
     private void checkMission() {
-        System.out.println(avatarWidth);
-        System.out.println(avatarHeight);
-        System.out.println(missionWidth);
-        System.out.println(missionHeight);
         if (hasMission(avatarWidth, avatarHeight)) {
             hasMission = true;
         }
@@ -484,201 +472,88 @@ public class World {
         while (!isGameOver()) {
             displayHUD();
             checkMission();
-            if (hasMission) {
-                world[missionWidth][missionHeight] = Tileset.FLOOR;
-            }
+//            if (hasMission) {
+//                startMission();
+//                world[missionWidth][missionHeight] = Tileset.FLOOR;
+//            }
             // Update the board based on user input
             updateBoard();
             renderBoard();
         }
     }
 
+    public void clearScreen() {
+        // Fill the missionStart array with empty tiles
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                world[x][y] = Tileset.NOTHING;
+            }
+        }
+    }
+
+//    public void displayStartMission() {
+//        // Clear the screen
+//        clearScreen();
+//
+//        Font title = new Font("Monaco", Font.BOLD, 25);
+//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+//        StdDraw.setFont(title);
+//        StdDraw.setPenColor(Color.white);
+//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+//        StdDraw.setFont(mainMenu);
+//        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
+//        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
+//        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
+//
+//        // Render the updated screen
+//        ter.renderFrame(world);
+//    }
+//
+//    private void startMission() {
+//        ter.drawTiles(world);
+//        displayStartMission();
+//        StdDraw.show();
+//    }
+    private void goToNextInterface() {
+        // Create a new World object with a seed for randomness
+        World emptyRoomInterface = new World(System.currentTimeMillis());
+
+        // Generate one empty room
+        generateRoom();
+
+        // Add walls to the empty room
+        emptyRoomInterface.addWalls();
+    }
+
+
 
 
     private void displayHUD() {
         StdDraw.enableDoubleBuffering(); //double buffering to prevent flickering
-        int mX = (int) Math.floor(StdDraw.mouseX());
-        int mY = (int) Math.floor(StdDraw.mouseY());
+        double prevX = Math.floor(StdDraw.mouseX());
+        double prevY = Math.floor(StdDraw.mouseY());
+        boolean exitLoop = false;
 
-        while (!StdDraw.hasNextKeyTyped()) {
-            if (ifMouseMoved(StdDraw.mouseX(), StdDraw.mouseY())) {
-                mX = (int) Math.floor(StdDraw.mouseX());
-                mY = (int) Math.floor(StdDraw.mouseY());
+        while (!exitLoop) {
+            double currentX = Math.floor(StdDraw.mouseX());
+            double currentY = Math.floor(StdDraw.mouseY());
+            if (currentX != prevX || currentY != prevY) {
+                prevX = currentX;
+                prevY = currentY;
             }
-            ter.renderFrame(world);
+            ter.drawTiles(world); //use drawTiles instead of renderFrame to prevent flickering
             StdDraw.setPenColor(Color.green);
-            StdDraw.textLeft(1, HEIGHT - 1, "Right now you are pointing at: " + world[mX][mY].description()); // use description from TETile class
-            DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-            Date date = new Date();
-            StdDraw.textLeft(1, HEIGHT - 2, df.format(date));
+            StdDraw.text(WIDTH  * 1 / 5, HEIGHT - 1, "Right now you are pointing at: " + world[(int) currentX][(int) currentY].description()); // use description from TETile class
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();
-        }
-    }
 
-    private boolean ifMouseMoved(double x, double y) {
-        if (x != mouseX || y != mouseY) {
-            mouseX = x;
-            mouseY = y;
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private void showMenu() {
-        Font title = new Font("Monaco", Font.BOLD, 25);
-        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
-        StdDraw.setFont(title);
-        StdDraw.setPenColor(Color.white);
-        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
-        StdDraw.setFont(mainMenu);
-        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
-        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
-        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
-    }
-
-    private void showBlank() {
-        isGameOver = false; //initialize the settings
-
-        StdDraw.clear();
-        StdDraw.enableDoubleBuffering();
-        StdDraw.setCanvasSize(MENUW * 16, MENUH * 16);
-        Font font = new Font("Monaco", Font.BOLD, 100);
-        StdDraw.setFont(font);
-        StdDraw.setXscale(0, MENUW);
-        StdDraw.setYscale(0, MENUH);
-        StdDraw.clear(Color.BLACK);
-    }
-
-    private long getStringtoNum(String str) {
-        str = str.trim();
-        String str2 = "";
-        if (!"".equals(str)) {
-            for (int i = 0; i < str.length(); i++) {
-                if (str.charAt(i) >= 48 && str.charAt(i) <= 57) {
-                    str2 = str2 + str.charAt(i);
-                }
-            }
-        }
-        return Long.parseLong(str2);
-    }
-
-    public void playWithKeyboard() {
-        showBlank();
-        showMenu();
-        StdDraw.text(MENUW / 2, MENUH / 4, "Press your choice please: ");
-        StdDraw.show();
-        lives = 5;
-        StdDraw.enableDoubleBuffering();
-        while (true) {
-            s = "";
-            if (!StdDraw.hasNextKeyTyped()) {
-                continue;
-            }
-            char key = StdDraw.nextKeyTyped();
-            s += key;
-            StdDraw.enableDoubleBuffering();
-            StdDraw.clear(Color.BLACK);
-            showMenu();
-            StdDraw.text(MENUW / 2, MENUH / 4, "Press your choice please: " + s);
-            StdDraw.show();
-            switch (key) {
-                case ('n'):
-                case ('N'): {
-                    String sd = "";
-                    String trueSeed = "";
-                    char c = 'l';
-                    StdDraw.clear(Color.BLACK);
-                    showMenu();
-                    StdDraw.text(MENUW / 2, MENUH / 4,
-                            "Now please input a seed, then press 's' to start the game.");
-                    StdDraw.show();
-                    do {
-                        if (!StdDraw.hasNextKeyTyped()) {
-                            continue;
-                        }
-                        c = StdDraw.nextKeyTyped();
-                        if (c >= 48 && c <= 57) {
-                            trueSeed += String.valueOf(c);
-                        }
-                        sd += String.valueOf(c);
-                        if (c != 's') {
-                            StdDraw.clear(Color.BLACK);
-                            showMenu();
-                            StdDraw.text(MENUW / 2, MENUH / 4, "Your seed is: " + sd);
-                            StdDraw.show();
-                        }
-                    } while (c != 's');
-
-                    SEED = getStringtoNum(trueSeed);
-                    StdDraw.pause(500);
-                    System.out.println("## Game final SEED: " + SEED);
-
-                    World w = new World(SEED);
-                    ter.initialize(WIDTH, HEIGHT);
-                    ter.renderFrame(world);
-                    runGame();
-                    break;
-                }
-                case ('l'):
-                case ('L'): {
-                    World c = loadWorld();
-                    ter.initialize(80, 30);
-                    ter.renderFrame(world);
-                    isGameOver = false;
-                    runGame();
-                    break;
-                }
-                case ('q'):
-                case ('Q'): {
-                    isGameOver = true;
-                    System.exit(0);
-                    break;
-                }
-                default:
+            if (StdDraw.hasNextKeyTyped()) {
+                exitLoop = true;
             }
         }
     }
 
-    private static World loadWorld() {
-        File f = new File("./World.txt");
-        if (f.exists()) {
-            try {
-                FileInputStream fs = new FileInputStream(f);
-                ObjectInputStream os = new ObjectInputStream(fs);
-                return (World) os.readObject();
-            } catch (FileNotFoundException e) {
-                System.out.println("file not found");
-                System.exit(0);
-            } catch (IOException e) {
-                System.out.println(e);
-                System.exit(0);
-            } catch (ClassNotFoundException e) {
-                System.out.println("class not found");
-                System.exit(0);
-            }
-        }
-        /* In the case no World has been saved yet, we return a new one. */
-        return new World(567);
-    }
 
-    private static void saveWorld(World w) {
-        File f = new File("./World.txt");
-        try {
-            if (!f.exists()) {
-                f.createNewFile();
-            }
-            FileOutputStream fs = new FileOutputStream(f);
-            ObjectOutputStream os = new ObjectOutputStream(fs);
-            os.writeObject(w);
-        }  catch (FileNotFoundException e) {
-            System.out.println("file not found");
-            System.exit(0);
-        } catch (IOException e) {
-            System.out.println(e);
-            System.exit(0);
-        }
-    }
+
 }
