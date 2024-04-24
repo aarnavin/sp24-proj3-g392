@@ -61,8 +61,13 @@ public class Movement {
         int newAvatarWidth = mission.avatarWidth + deltaX;
         int newAvatarHeight = mission.avatarHeight + deltaY;
 
-        if (isValid(newAvatarWidth, newAvatarHeight) && board[newAvatarWidth][newAvatarHeight] == Tileset.FLOOR) {
-            return true;
+        if (isValid(newAvatarWidth, newAvatarHeight)) {
+            if (board[newAvatarWidth][newAvatarHeight] == Tileset.FLOOR) {
+                return true;
+            } else if (board[newAvatarWidth][newAvatarHeight] == Tileset.WATER) {
+                Mission.waterLeft--;
+                return true;
+            }
         }
         return false;
     }

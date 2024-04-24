@@ -48,12 +48,11 @@ public class World {
     private boolean isGameOver;
     private boolean hasMission;
     private final TERenderer ter = new TERenderer();
-
     public static long SEED;
     private double mouseX;
     private double mouseY;
     private int lives = 5;
-    private int score;
+    public static int score = 0;
     private String s;
 
 
@@ -100,7 +99,7 @@ public class World {
     }
     // Checks if the game is over
     private boolean isGameOver() {
-        return false;
+        return isGameOver;
     }
     public int getRoomId(int x, int y) {
         for (Room room : myRooms) {
@@ -200,25 +199,41 @@ public class World {
             }
         }
     }
+    // Define lastKey as a class member so its value persists between method calls
+    private char lastKey = 'a';
+
     private void updateBoard() {
         if (StdDraw.hasNextKeyTyped()) {
             char key = StdDraw.nextKeyTyped();
             // move left
             if (key == 'a') {
                 movement.tryMove(-1, 0, this);
-                // move down
-            } else if (key == 's') {
-                movement.tryMove(0, -1, this);
-                // move right
-            } else if (key == 'd') {
-                movement.tryMove(1, 0, this);
-                // move up
-            } else if (key == 'w') {
-                movement.tryMove(0, 1, this);
-                // trying to quit
             }
+            // move down
+            else if (key == 's') {
+                movement.tryMove(0, -1, this);
+            }
+            // move right
+            else if (key == 'd') {
+                movement.tryMove(1, 0, this);
+            }
+            // move up
+            else if (key == 'w') {
+                movement.tryMove(0, 1, this);
+            }
+            // trying to quit
+            else if (lastKey == ':') {
+                // If the previous input was ':', check if the current input is 'q'
+                if (key == 'q' || key == 'Q') {
+                    isGameOver = true;
+                    System.exit(0); // Exit the method
+                }
+            }
+            // Update lastKey
+            lastKey = key;
         }
     }
+
 
     public void generateRoom() {
         // Generate random dimensions
@@ -484,12 +499,46 @@ public class World {
                 startMission();
                 world[missionWidth][missionHeight] = Tileset.FLOOR;
                 hasMission = false;
+                score++;
             }
             // Update the board based on user input
             updateBoard();
             renderBoard();
         }
     }
+
+    public void clearScreen() {
+        // Fill the missionStart array with empty tiles
+        for (int x = 0; x < WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                world[x][y] = Tileset.NOTHING;
+            }
+        }
+    }
+
+//    public void displayStartMission() {
+//        // Clear the screen
+//        clearScreen();
+//
+//        Font title = new Font("Monaco", Font.BOLD, 25);
+//        Font mainMenu = new Font("Monaco", Font.PLAIN, 16);
+//        StdDraw.setFont(title);
+//        StdDraw.setPenColor(Color.white);
+//        StdDraw.text(MENUW / 2, MENUH * 2 / 3, "CS61B Build Your Own World");
+//        StdDraw.setFont(mainMenu);
+//        StdDraw.text(MENUW / 2, MENUH * 5.5 / 10, "New Game (n / N)");
+//        StdDraw.text(MENUW / 2, MENUH * 4.5 / 10, "Load Game (l / L)");
+//        StdDraw.text(MENUW / 2, MENUH * 3.5 / 10, "Quit (q / Q)");
+//
+//        // Render the updated screen
+//        ter.renderFrame(world);
+//    }
+//
+//    private void startMission() {
+//        ter.drawTiles(world);
+//        displayStartMission();
+//        StdDraw.show();
+//    }
     private void goToNextInterface() {
         // Create a new World object with a seed for randomness
         World emptyRoomInterface = new World(System.currentTimeMillis());
@@ -524,9 +573,7 @@ public class World {
 
         // Draw the mission environment
         mission.draw();
-        StdDraw.pause(5000);
     }
-
 
 
     private void displayHUD() {
@@ -548,7 +595,6 @@ public class World {
             StdDraw.text(WIDTH  * 4 / 5, HEIGHT - 1, "Number of Lives: " + Integer.toString(lives));
             StdDraw.text(WIDTH / 2, HEIGHT - 1, "Score: " + Integer.toString(score));
             StdDraw.show();
-
             if (StdDraw.hasNextKeyTyped()) {
                 exitLoop = true;
             }
